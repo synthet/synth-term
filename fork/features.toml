@@ -413,6 +413,35 @@ tests = [
 ]
 reapply = "Register the embedded catalog from bundled_themes.rs in default_themes.rs."
 
+[[feature]]
+id = "agent-page-no-warp-feedback-link"
+summary = "Settings → Agent drops the \"Let us know\" link to Warp Inc.'s Typeform under natural-language detection"
+docs = "docs/architecture/cloud-surface-audit.md#gated-agents--agent-was-warp-agent"
+gate = "links::warp_inc_links_enabled()"
+files = ["app/src/settings_view/warp_agent_page.rs"]
+anchors = ["app/src/settings_view/warp_agent_page.rs"]
+tests = ["app/src/util/links_tests.rs::oss_build_does_not_surface_warp_inc_links"]
+reapply = "In NaturalLanguageDetectionWidget, add the Typeform line/fragments only when links::warp_inc_links_enabled()."
+
+[[feature]]
+id = "ai-command-search-hidden"
+summary = "The '#' AI Command Search trigger (Warp-hosted generate_commands) is hidden and inert"
+docs = "docs/architecture/cloud-surface-audit.md#gated-agents--agent-was-warp-agent"
+gate = "settings::ai_command_search_hash_trigger_offered(), InputSettings::is_ai_command_search_hash_trigger_enabled()"
+files = [
+  "app/src/settings/input.rs",
+  "app/src/settings_view/warp_agent_page.rs",
+  "app/src/terminal/input.rs",
+  "app/src/workspace/view.rs",
+]
+anchors = [
+  "app/src/settings/input.rs",
+  "app/src/terminal/input.rs",
+  "app/src/workspace/view.rs",
+]
+tests = ["app/src/settings/input_tests.rs::ai_command_search_hash_trigger_is_not_offered_in_oss"]
+reapply = "Read the setting only through is_ai_command_search_hash_trigger_enabled(); the widget's should_render and the palette toggle's with_enabled use ai_command_search_hash_trigger_offered()."
+
 # Diverged files that carry no feature: dead-code allows that keep stripped surfaces compiling,
 # log-level demotions, and upstream-sync fixups. Listed so `--upstream` can flag anything new.
 [[incidental]]

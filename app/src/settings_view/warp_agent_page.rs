@@ -104,7 +104,7 @@ use crate::settings::{
 };
 use crate::ui_components::blended_colors;
 use crate::ui_components::icons::Icon;
-use crate::util::bindings;
+use crate::util::{bindings, links};
 use crate::view_components::action_button::{
     ActionButton, ButtonSize, DangerSecondaryTheme, SecondaryTheme,
 };
@@ -216,7 +216,8 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
                 &(context.clone() & id!(flags::IS_ANY_AI_ENABLED)),
                 flags::AI_COMMAND_SEARCH_HASH_TRIGGER_FLAG,
             )
-            .with_group(bindings::BindingGroup::WarpAi),
+            .with_group(bindings::BindingGroup::WarpAi)
+            .with_enabled(crate::settings::ai_command_search_hash_trigger_offered),
         ],
         app,
     );
@@ -3724,6 +3725,10 @@ impl SettingsWidget for AiCommandSearchHashTriggerWidget {
         "# hash pound trigger ai command search shorthand shell comment"
     }
 
+    fn should_render(&self, _app: &AppContext) -> bool {
+        crate::settings::ai_command_search_hash_trigger_offered()
+    }
+
     fn render(
         &self,
         view: &Self::View,
@@ -3985,44 +3990,54 @@ impl NaturalLanguageDetectionWidget {
                     &view.local_only_icon_tooltip_states,
                     app,
                 ),
-                Container::new(
-                    FormattedTextElement::new(
-                        FormattedText::new([FormattedTextLine::Line(
-                            (*AUTODETECTION_DESCRIPTION_FRAGMENTS).clone(),
-                        )]),
-                        CONTENT_FONT_SIZE,
-                        appearance.ui_font_family(),
-                        appearance.ui_font_family(),
-                        styles::description_font_color(is_toggleable, app).into(),
-                        incorrect_autodetection_highlight_index,
+            ]);
+            // SYNTH-FORK(agent-page-no-warp-feedback-link): the line is only a link to a
+            // form Warp Inc. reads, so it goes entirely when Warp Inc. links are off.
+            if links::warp_inc_links_enabled() {
+                section.add_child(
+                    Container::new(
+                        FormattedTextElement::new(
+                            FormattedText::new([FormattedTextLine::Line(
+                                (*AUTODETECTION_DESCRIPTION_FRAGMENTS).clone(),
+                            )]),
+                            CONTENT_FONT_SIZE,
+                            appearance.ui_font_family(),
+                            appearance.ui_font_family(),
+                            styles::description_font_color(is_toggleable, app).into(),
+                            incorrect_autodetection_highlight_index,
+                        )
+                        .with_hyperlink_font_color(appearance.theme().accent().into_solid())
+                        .register_default_click_handlers(|url, ctx, _| {
+                            ctx.dispatch_typed_action(WarpAgentPageAction::HyperlinkClick(url));
+                        })
+                        .finish(),
                     )
-                    .with_hyperlink_font_color(appearance.theme().accent().into_solid())
-                    .register_default_click_handlers(|url, ctx, _| {
-                        ctx.dispatch_typed_action(WarpAgentPageAction::HyperlinkClick(url));
-                    })
+                    .with_margin_top(styles::DESCRIPTION_NEGATIVE_MARGIN_OFFSET)
+                    .with_margin_bottom(styles::DESCRIPTION_MARGIN_BOTTOM)
+                    .with_margin_right(styles::TOGGLE_WIDTH_MARGIN)
                     .finish(),
-                )
-                .with_margin_top(styles::DESCRIPTION_NEGATIVE_MARGIN_OFFSET)
-                .with_margin_bottom(styles::DESCRIPTION_MARGIN_BOTTOM)
-                .with_margin_right(styles::TOGGLE_WIDTH_MARGIN)
-                .finish(),
-            ])
+                );
+            }
         } else {
             static NATURAL_LANGUAGE_DETECTION_DESCRIPTION_FRAGMENTS: LazyLock<
                 Vec<FormattedTextFragment>,
             > = LazyLock::new(|| {
-                vec![
-                    FormattedTextFragment::plain_text(
-                        "Enabling natural language detection will detect when natural language is written in the terminal input, and then automatically switch to Agent Mode for AI queries.",
-                    ),
-                    FormattedTextFragment::plain_text(
-                        " Encountered an incorrect input detection? ",
-                    ),
-                    FormattedTextFragment::hyperlink(
-                        "Let us know",
-                        "https://warpdotdev.typeform.com/to/offrTIpq",
-                    ),
-                ]
+                let mut fragments = vec![FormattedTextFragment::plain_text(
+                    "Enabling natural language detection will detect when natural language is written in the terminal input, and then automatically switch to Agent Mode for AI queries.",
+                )];
+                // SYNTH-FORK(agent-page-no-warp-feedback-link): Warp Inc.'s feedback form.
+                if links::warp_inc_links_enabled() {
+                    fragments.extend([
+                        FormattedTextFragment::plain_text(
+                            " Encountered an incorrect input detection? ",
+                        ),
+                        FormattedTextFragment::hyperlink(
+                            "Let us know",
+                            "https://warpdotdev.typeform.com/to/offrTIpq",
+                        ),
+                    ]);
+                }
+                fragments
             });
 
             section.add_children([

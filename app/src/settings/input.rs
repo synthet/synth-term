@@ -279,3 +279,22 @@ impl InputSettings {
         *self.show_terminal_input_message_bar
     }
 }
+
+// SYNTH-FORK(ai-command-search-hidden): AI Command Search answers through Warp-hosted
+// inference (GraphQL `generate_commands`), which this build never reaches. Read the `#`
+// trigger through this getter so a stored `true` cannot keep it live with no UI left to
+// turn it off.
+impl InputSettings {
+    pub fn is_ai_command_search_hash_trigger_enabled(&self) -> bool {
+        ai_command_search_hash_trigger_offered() && *self.enable_ai_command_search_hash_trigger
+    }
+}
+
+/// Whether this build offers the `#` AI Command Search trigger at all.
+pub fn ai_command_search_hash_trigger_offered() -> bool {
+    warp_core::channel::ChannelState::warp_hosted_ai_enabled()
+}
+
+#[cfg(test)]
+#[path = "input_tests.rs"]
+mod tests;
