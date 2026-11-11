@@ -28,7 +28,7 @@ where
     O: Operation<QF> + Send + 'a,
 {
     Box::pin(async move {
-        // Synth Warp: never dial the disabled blackhole root (192.0.2.0:9). On OSS the
+        // SYNTH-FORK(server-disabled-root): Synth Warp: never dial the disabled blackhole root (192.0.2.0:9). On OSS the
         // server is stubbed out, so short-circuit here instead of building and sending a
         // request that can only time out against the sinkhole. Self-hosting (a real
         // `SYNTH_WARP_SERVER_ROOT_URL`) sets a non-disabled root and passes through.

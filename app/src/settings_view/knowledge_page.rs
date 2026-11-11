@@ -51,7 +51,7 @@ impl KnowledgePageView {
             if FeatureFlag::SuggestedRules.is_enabled() {
                 widgets.push(Box::new(SuggestedRulesWidget::default()));
             }
-            // Synth Warp is local-first: both of these are Warp Drive surfaces.
+            // SYNTH-FORK(knowledge-page-drive-hidden): Synth Warp is local-first: both of these are Warp Drive surfaces.
             // "Manage rules" opens the Drive rule collection and Drive-as-context
             // offers hosted Drive contents to the agent; this build never syncs a
             // Drive, and its settings page is already hidden, so both would be

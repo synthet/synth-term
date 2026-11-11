@@ -118,15 +118,23 @@ restructured version can reintroduce a surface the fork deliberately removed —
 "create an account" prompt, a credits banner — because the removal lived in the code you just
 replaced.
 
-After resolving, grep the merged tree for what the fork must never show:
+After resolving, run the two fork guards:
 
 ```bash
-grep -rn "Sign up\|Upgrade\|Compare plans\|Add credits\|create an account" \
-  app/src --include=*.rs | grep -v "_test"
+python -I scripts/ci/check_fork_boundary.py                       # new commercial/Warp Inc. strings
+python -I scripts/ci/check_fork_features.py --upstream FETCH_HEAD # lost gates, tests, deleted files
 ```
 
-Anything that reappears must be re-neutered, keeping upstream's structure. Prefer deleting the
-branch that renders it over inverting a condition, and leave a comment saying why.
+`check_fork_boundary.py` compares sign-up/upgrade/credits/feedback string literals against the
+reviewed `fork/boundary-baseline.txt` and reports only new ones. Anything that reappears must be
+re-neutered, keeping upstream's structure. Prefer deleting the branch that renders it over
+inverting a condition, and leave a comment saying why. Use `--update` only for strings you have
+proven unreachable in OSS.
+
+`check_fork_features.py` reads `fork/features.toml`. For every error it names the feature ID; that
+entry's `reapply` field is the recipe, and its `SYNTH-FORK(<id>)` marker shows where the gate
+lived. `--upstream` also lists Rust files the fork diverges on that no feature claims. Assign each
+to a feature (or `[[incidental]]` with a reason) instead of ignoring it.
 
 ### 5. Verify, and never claim more than you ran
 
@@ -170,6 +178,8 @@ defend — a future sync hits the same surfaces. Conventional Commit scope `merg
 - [ ] Every conflict classified by *what upstream did*, not by picking a side
 - [ ] Renamed/moved/deleted symbols traced with `git grep` against `FETCH_HEAD`
 - [ ] Split-module duplicate definitions detected and classified against the merge base
-- [ ] Boundary grep run after every "upstream wins" resolution
+- [ ] `check_fork_boundary.py` clean after every "upstream wins" resolution
+- [ ] `check_fork_features.py --upstream FETCH_HEAD` clean; every guard test in
+      `fork/features.toml` still runs and passes under nextest
 - [ ] `cargo check` green **before** commit; format, clippy, nextest before merging to `master`
 - [ ] Commit message names the silent conflicts and the dropped upstream tests

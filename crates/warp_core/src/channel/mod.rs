@@ -71,6 +71,7 @@ impl Channel {
     /// whether Warp-hosted backends may be contacted and therefore varies with
     /// `server_root_url`. Pointing an OSS build at your own backend does not make you
     /// an upstream Warp customer, so this answer must not depend on that URL.
+    // SYNTH-FORK(oss-channel-policy): false for Channel::Oss.
     pub fn shows_warp_inc_links(&self) -> bool {
         match self {
             Channel::Stable | Channel::Preview | Channel::Dev | Channel::Local => true,
@@ -94,6 +95,7 @@ impl Channel {
     /// [`ChannelState::warp_cloud_enabled`], which varies with `server_root_url`:
     /// pointing an OSS build at your own MAA-compatible backend does not make you a
     /// Warp AI customer.
+    // SYNTH-FORK(oss-channel-policy): false for Channel::Oss.
     pub fn offers_warp_hosted_ai(&self) -> bool {
         match self {
             Channel::Stable | Channel::Preview | Channel::Dev | Channel::Local => true,

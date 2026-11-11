@@ -365,6 +365,7 @@ impl SettingsSection {
         matches!(self, Self::CloudEnvironments | Self::WarpCloudAgentAPIKeys)
     }
 
+    // SYNTH-FORK(settings-pages-hidden): hidden sections; keep upstream's nav lists intact.
     /// Warp-cloud account surfaces omitted from Synth Warp's local-only Settings.
     pub fn is_hidden_in_local_only_build(&self) -> bool {
         matches!(

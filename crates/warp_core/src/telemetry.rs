@@ -40,6 +40,7 @@ impl TelemetryPolicy {
     }
 }
 
+// SYNTH-FORK(telemetry-local-only): remote export is never allowed in this fork.
 pub const TELEMETRY_POLICY: TelemetryPolicy = TelemetryPolicy::local_only();
 
 /// Core trait defining telemetry event behavior.

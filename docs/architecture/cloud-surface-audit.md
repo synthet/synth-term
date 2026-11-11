@@ -15,6 +15,7 @@ Companion to [synth-fork.md](synth-fork.md), which states the fork *boundary*. T
 mechanism gates it today, and what is still exposed.
 
 Shipped-behavior summary for users: [features/implemented/local-first.md](../features/implemented/local-first.md).
+Machine-checked feature IDs, guard tests and reapply recipes: [`fork/features.toml`](../../fork/features.toml).
 
 ## The four gating mechanisms
 
@@ -229,7 +230,9 @@ Beyond those:
 - **Do not delete the surface.** Keep it compiling, `#[allow(dead_code)]` only where the compiler
   insists. Deletions conflict on every upstream sync; a predicate does not.
 - **Mark every deviation** with a one-line `// Synth Warp is local-first: …` or
-  `// Synth Warp is commercial-free: …`. 60+ sites already do.
+  `// Synth Warp is commercial-free: …`. 60+ sites already do. At the gate itself, prefix it
+  with `SYNTH-FORK(<id>):` and register the ID in [`fork/features.toml`](../../fork/features.toml)
+  ([synth-fork.md § Fork feature registry](synth-fork.md#fork-feature-registry)).
 - **Hoist, do not re-indent.** When adding a conjunct to a long upstream condition, bind the upstream
   expression verbatim and gate the binding. Keeps the merge surface byte-identical.
 - **Test positively and negatively** in a `*_tests.rs` sibling — assert what is hidden *and* what

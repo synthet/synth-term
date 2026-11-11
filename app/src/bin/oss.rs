@@ -59,6 +59,7 @@ fn apply_server_root_override() {
     }
 }
 
+// SYNTH-FORK(self-hosted-remote-control): Warp's hosted session sharing is never used.
 /// Environment variable pointing Synth Warp at a self-hosted remote-control server
 /// (`synth-remote-control-server`), e.g. `wss://rc.example.com`.
 ///

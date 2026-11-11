@@ -2313,7 +2313,7 @@ impl WarpAgentPageView {
                     .git_operations_autogen_enabled_internal
                     .is_supported_on_current_platform());
 
-        // Synth Warp is local-first: every Active AI feature routes through
+        // SYNTH-FORK(agent-page-hosted-ai-hidden): Synth Warp is local-first: every Active AI feature routes through
         // Warp-hosted inference, so the whole category is omitted here.
         if ChannelState::warp_hosted_ai_enabled() && any_active_ai_supported {
             let active_ai_widgets: Vec<Box<dyn SettingsWidget<View = Self>>> = vec![

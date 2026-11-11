@@ -268,6 +268,7 @@ impl PrivacyPageView {
         if ContextFlag::NetworkLogConsole.is_enabled() {
             widgets.push(Box::new(NetworkLogWidget::default()));
         }
+        // SYNTH-FORK(privacy-page-local): Warp account deletion needs a Warp account.
         if ChannelState::warp_cloud_enabled() {
             widgets.push(Box::new(DataManagementWidget::default()));
         }

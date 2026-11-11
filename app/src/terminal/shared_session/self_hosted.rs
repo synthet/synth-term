@@ -1,4 +1,5 @@
 //! Synth Warp is local-first: remote control through a user-run server.
+//! SYNTH-FORK(self-hosted-remote-control): see fork/features.toml.
 //!
 //! Upstream "Remote control" shares a terminal through Warp's hosted (paid) session-sharing
 //! service. Synth Warp instead points the same sharer code at the server in `synthet/warp-remote`,

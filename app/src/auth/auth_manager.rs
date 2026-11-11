@@ -728,7 +728,7 @@ impl AuthManager {
         _auth_view_variant: AuthViewVariant,
         _ctx: &mut ModelContext<Self>,
     ) {
-        // Synth Warp is local-first: never open the Warp account login modal.
+        // SYNTH-FORK(no-account-required): Synth Warp is local-first: never open the Warp account login modal.
     }
 
     pub fn anonymous_user_hit_drive_object_limit(&self, _ctx: &mut ModelContext<Self>) {

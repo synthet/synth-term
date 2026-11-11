@@ -5,6 +5,7 @@ pub const USER_DOCS_URL: &str = "https://docs.warp.dev/";
 pub const GITHUB_ISSUES_URL: &str = "https://github.com/warpdotdev/Warp/issues";
 pub const SLACK_URL: &str = "http://go.warp.dev/join-preview";
 const WARP_PRIVACY_POLICY_URL: &str = "https://www.warp.dev/privacy";
+// SYNTH-FORK(warp-inc-links): all Warp Inc. destinations route through this module.
 /// Synth Warp keeps everything on-machine, so Warp Inc.'s hosted privacy policy does
 /// not describe this build. The fork's local-first page is the accurate substitute.
 pub const SYNTH_PRIVACY_URL: &str =

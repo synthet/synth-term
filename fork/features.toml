@@ -1,0 +1,426 @@
+# Synth Warp fork feature registry.
+#
+# Every behavior this fork adds on top of upstream warpdotdev/warp is listed here with:
+#   id       stable kebab-case ID; code sites carry `SYNTH-FORK(<id>)` in a comment
+#   summary  one line, what the user sees
+#   docs     the page that explains it (path[#anchor])
+#   gate     the mechanism that keeps it in place (see docs/architecture/cloud-surface-audit.md)
+#   files    globs this feature claims; `--upstream <ref>` reports diverged files nobody claims
+#   anchors  files that must contain `SYNTH-FORK(<id>)`; a merge that drops the gate drops the marker
+#   absent   upstream files the fork deletes; they must stay deleted
+#   tests    `path::fn_name` guard tests that fail if upstream behavior comes back
+#   reapply  how to redo the change by hand when a merge takes upstream's side
+#
+# Checked by `python -I scripts/ci/check_fork_features.py`. See docs/architecture/synth-fork.md
+# § Fork feature registry.
+
+[[feature]]
+id = "branding"
+summary = "App is named Synth Warp with io.github.synthet.Warp* bundle IDs and fork-owned About/license links"
+docs = "docs/technical/app-id.md"
+gate = "Channel::Oss arms in paths.rs and the OSS bin's AppId"
+files = [
+  "app/build.rs",
+  "app/src/bin/*.rs",
+  "crates/warp_tui/src/bin/*.rs",
+  "crates/warp_core/src/app_id.rs",
+  "crates/warp_core/src/paths.rs",
+  "app/src/util/file/external_editor/mac.rs",
+  "app/src/root_view.rs",
+  "app/src/pane_group/pane/get_started_view.rs",
+  "crates/onboarding/src/slides/*.rs",
+  "app/src/settings_view/about_page.rs",
+  "app/src/workspace/view/build_plan_migration_modal.rs",
+]
+anchors = ["crates/warp_core/src/paths.rs"]
+tests = [
+  "crates/warp_core/src/app_id_tests.rs::test_parse_app_id_with_dotted_application_name",
+  "app/src/settings_view/about_page_tests.rs::license_urls_point_at_synth_warp_repo",
+  "app/src/settings_view/about_page_tests.rs::about_version_fallback_is_not_placeholder",
+]
+reapply = "Keep `Channel::Oss => AppId::new(\"io\", \"github\", \"synthet.Warp\")` in paths.rs and the same AppId in app/src/bin/oss.rs; user-visible product strings say \"Synth Warp\"."
+
+[[feature]]
+id = "server-disabled-root"
+summary = "OSS server URLs point at the TEST-NET discard sink; GraphQL and HTTP to Warp hosts short-circuit"
+docs = "docs/architecture/synth-fork.md"
+gate = "WarpServerConfig::disabled(), is_disabled_root_url(), should_block_hosted_warp_request()"
+files = [
+  "crates/warp_server_client/src/graphql_helpers.rs",
+  "crates/http_client/src/lib.rs",
+]
+anchors = [
+  "crates/warp_server_client/src/graphql_helpers.rs",
+  "crates/http_client/src/lib.rs",
+]
+tests = [
+  "crates/warp_core/src/channel/state_tests.rs::disabled_root_url_matches_only_the_blackhole_root",
+  "crates/warp_core/src/channel/state_tests.rs::hosted_warp_cloud_hosts_include_app_rtc_oz_and_firebase",
+  "crates/http_client/src/lib.rs::blocks_hosted_warp_hosts_when_cloud_is_disabled",
+]
+reapply = "Bail before sending in send_graphql_request when is_disabled_root_url(server_root_url()); keep should_block_hosted_warp_request in the reqwest middleware."
+
+[[feature]]
+id = "oss-channel-policy"
+summary = "Channel::Oss never offers Warp-hosted AI, Warp Inc. links or Warp cloud, and strips their feature flags"
+docs = "docs/architecture/cloud-surface-audit.md"
+gate = "Channel::offers_warp_hosted_ai / shows_warp_inc_links, warp_cloud_enabled_for, filter_unsupported_features_for"
+files = [
+  "crates/warp_core/src/channel/mod.rs",
+  "crates/warp_core/src/channel/state.rs",
+  "app/src/features.rs",
+]
+anchors = [
+  "crates/warp_core/src/channel/mod.rs",
+  "crates/warp_core/src/channel/state.rs",
+  "app/src/features.rs",
+]
+tests = [
+  "crates/warp_core/src/channel/state_tests.rs::oss_never_offers_warp_hosted_ai",
+  "crates/warp_core/src/channel/state_tests.rs::oss_never_shows_warp_inc_links",
+  "crates/warp_core/src/channel/state_tests.rs::oss_policy_removes_warp_hosted_ai_features",
+  "crates/warp_core/src/channel/state_tests.rs::warp_hosted_ai_does_not_depend_on_the_server_root",
+]
+reapply = "Oss arms return false in channel/mod.rs; enabled_features() ends with ChannelState::filter_unsupported_features(&mut flags)."
+
+[[feature]]
+id = "telemetry-local-only"
+summary = "No RudderStack, Sentry or remote OTLP export; privacy toggles default off"
+docs = "docs/architecture/synth-fork.md#local-telemetry-transport-boundary"
+gate = "warp_core::telemetry::TELEMETRY_POLICY (local_only), ChannelConfig::without_remote_telemetry()"
+files = [
+  "crates/warp_core/src/telemetry.rs",
+  "crates/warp_core/src/channel/config.rs",
+  "app/src/server/telemetry/*.rs",
+  "app/src/crash_reporting/*.rs",
+  "app/src/tracing/*.rs",
+  "app/src/tui/telemetry.rs",
+  "app/src/settings/privacy.rs",
+]
+anchors = [
+  "crates/warp_core/src/telemetry.rs",
+  "app/src/crash_reporting/mod.rs",
+  "app/src/server/telemetry/mod.rs",
+]
+tests = [
+  "crates/warp_core/src/telemetry_tests.rs::process_policy_forbids_remote_export",
+  "crates/warp_core/src/channel/config_tests.rs::without_remote_telemetry_clears_destinations",
+  "app/src/server/telemetry/mod_tests.rs::send_batch_does_not_http_when_remote_export_disabled",
+  "app/src/tracing/native_tests.rs::traces_endpoint_rejects_remote_https",
+  "app/src/tracing/cloud_agent_auth_tests.rs::local_only_http_client_does_not_follow_redirects",
+  "app/src/settings/privacy_tests.rs::opted_out_disables_telemetry_even_with_agent_mode_analytics",
+]
+reapply = "Every send/flush/init path checks TELEMETRY_POLICY.remote_export_allowed(); channel configs load with .without_remote_telemetry()."
+
+[[feature]]
+id = "no-account-required"
+summary = "GUI and TUI start and stay usable without a Warp login; no sign-up prompts"
+docs = "docs/features/implemented/local-first.md"
+gate = "Early returns in AuthManager and the login-gate checks"
+files = [
+  "app/src/auth/*.rs",
+  "app/src/tui/mod.rs",
+  "app/src/workspace/view/left_panel.rs",
+  "app/src/settings/ai.rs",
+  "app/src/workspaces/team.rs",
+  "app/src/workspaces/workspace.rs",
+  "app/src/workspaces/user_workspaces/billing_workspace_settings.rs",
+  "app/src/workspaces/user_workspaces/team_workspace_settings.rs",
+  "app/src/settings_view/platform_page.rs",
+]
+anchors = ["app/src/auth/auth_manager.rs"]
+tests = [
+  "app/src/auth/auth_manager_tests.rs::local_only_signup_and_login_gated_features_emit_no_auth_events",
+  "app/src/root_view_tests.rs::post_onboarding_login_never_required_for_synth_warp",
+  "app/src/tui/mod_tests.rs::credential_only_auth_starts_loginless",
+  "app/src/tui/mod_tests.rs::missing_credentials_and_identity_start_loginless",
+]
+reapply = "AuthManager never opens the login/sign-up modal; AISettings::is_any_ai_enabled does not require is_logged_in."
+
+[[feature]]
+id = "no-billing-ui"
+summary = "No credits banners, upgrade CTAs, pricing promotions, plan quotas or Drive storage upsells"
+docs = "docs/features/implemented/local-first.md"
+gate = "Deleted modules plus commercial-free early returns; surfaces that must compile keep #[allow(dead_code)]"
+files = [
+  "app/src/ai/request_usage_model.rs",
+  "app/src/ai/mod.rs",
+  "app/src/ai/onboarding.rs",
+  "app/src/ai/blocklist/**/*.rs",
+  "app/src/ai/execution_profiles/editor/mod.rs",
+  "app/src/ai_assistant/requests.rs",
+  "app/src/billing/*.rs",
+  "app/src/pricing/mod.rs",
+  "app/src/terminal/mod.rs",
+  "app/src/terminal/input.rs",
+  "app/src/terminal/input/*.rs",
+  "app/src/terminal/input/slash_commands/mod.rs",
+  "app/src/terminal/enable_auto_reload_modal.rs",
+  "app/src/terminal/view/action.rs",
+  "app/src/terminal/view/inline_banner/prompt_suggestions.rs",
+  "app/src/search/command_search/view.rs",
+  "app/src/drive/**/*.rs",
+  "app/src/workflows/workflow_view.rs",
+  "app/src/workspace/one_time_modal_model.rs",
+  "app/src/workspace/view/build_plan_migration_modal.rs",
+  "app/src/workspaces/update_manager.rs",
+  "app/src/workspaces/user_workspaces/mod.rs",
+  "app/src/settings_view/teams_page.rs",
+  "app/src/settings_view/billing_and_usage_page.rs",
+  "app/src/settings_view/billing_and_usage_page_v2.rs",
+  "app/src/test_util/terminal.rs",
+]
+absent = [
+  "app/src/terminal/buy_credits_banner.rs",
+  "app/src/ai/pricing_promotion.rs",
+  "app/src/billing/shared_objects_creation_denied_body.rs",
+  "app/src/billing/shared_objects_creation_denied_modal.rs",
+]
+anchors = ["app/src/ai/request_usage_model.rs"]
+tests = [
+  "app/src/ai/request_usage_model_tests.rs::test_has_any_ai_remaining_is_not_gated_by_hosted_quota",
+  "app/src/ai/blocklist/prompt/prompt_alert_tests.rs::test_server_out_of_credits_maps_to_no_alert",
+  "app/src/settings_view/mod_tests.rs::local_only_build_shows_local_badge_without_upgrade_cta",
+]
+reapply = "Resolve modify/delete conflicts on the absent files by deleting; quota checks treat usage as unlimited; never render upgrade/credit CTAs."
+
+[[feature]]
+id = "no-referrals"
+summary = "No referral program: no menu entry, reward themes use plain names"
+docs = "docs/features/implemented/local-first.md"
+gate = "Deleted ReferralThemeStatus; app menu omits the entry"
+files = [
+  "app/src/app_menus.rs",
+  "app/src/global_resource_handles.rs",
+  "app/src/reward_view.rs",
+  "app/src/server/server_api.rs",
+  "app/src/server/server_api/referral.rs",
+]
+absent = ["app/src/referral_theme_status.rs"]
+anchors = ["app/src/app_menus.rs"]
+tests = ["app/src/themes/theme_tests.rs::referral_themes_use_plain_appearance_names"]
+reapply = "Drop the referral menu item and the ReferralThemeStatus model."
+
+[[feature]]
+id = "settings-pages-hidden"
+summary = "Billing, Referrals, Teams, Warp Drive, Cloud Environments and cloud API-key pages are hidden; Account page has no sync/IAP/logout"
+docs = "docs/architecture/cloud-surface-audit.md#gated-settings-pages"
+gate = "SettingsSection::is_hidden_in_local_only_build()"
+files = [
+  "app/src/settings_view/mod.rs",
+  "app/src/settings_view/main_page.rs",
+  "app/src/settings_view/admin_actions.rs",
+  "app/src/local_control/handlers/app_state.rs",
+  "crates/integration/src/test/*.rs",
+]
+anchors = ["app/src/settings_view/mod.rs"]
+tests = ["app/src/settings_view/mod_tests.rs::warp_cloud_account_sections_are_hidden_in_local_only_build"]
+reapply = "Keep upstream's nav lists intact; return true from is_hidden_in_local_only_build() for the hidden sections."
+
+[[feature]]
+id = "agent-page-hosted-ai-hidden"
+summary = "Settings → Agents → Agent (renamed from \"Warp Agent\") omits Active AI, Voice, Cloud Handoff, Bedrock, Gemini Enterprise, credit usage"
+docs = "docs/architecture/cloud-surface-audit.md#gated-agents--agent-was-warp-agent"
+gate = "ChannelState::warp_hosted_ai_enabled() in build_page; AISettings::is_active_ai_offered()"
+files = [
+  "app/src/settings_view/warp_agent_page.rs",
+  "app/src/settings_view/agent_profiles_page.rs",
+]
+anchors = ["app/src/settings_view/warp_agent_page.rs"]
+tests = []
+reapply = "Wrap each hosted category push in build_page with `if ChannelState::warp_hosted_ai_enabled()`; the section slug() stays \"Warp Agent\"."
+
+[[feature]]
+id = "knowledge-page-drive-hidden"
+summary = "Settings → Knowledge omits Manage rules and Warp Drive as agent context"
+docs = "docs/architecture/cloud-surface-audit.md#gated-other-pages"
+gate = "ChannelState::warp_cloud_enabled()"
+files = ["app/src/settings_view/knowledge_page.rs"]
+anchors = ["app/src/settings_view/knowledge_page.rs"]
+tests = [
+  "app/src/settings_view/knowledge_page_tests.rs::warp_drive_widgets_are_omitted_when_warp_cloud_is_disabled",
+  "app/src/settings_view/knowledge_page_tests.rs::local_rule_widgets_survive",
+]
+reapply = "Push the two Drive widgets only when ChannelState::warp_cloud_enabled()."
+
+[[feature]]
+id = "privacy-page-local"
+summary = "Settings → Privacy has no Warp account deletion and links the fork's privacy page"
+docs = "docs/architecture/cloud-surface-audit.md#gated-other-pages"
+gate = "ChannelState::warp_cloud_enabled(), links::privacy_policy_url()"
+files = ["app/src/settings_view/privacy_page.rs"]
+anchors = ["app/src/settings_view/privacy_page.rs"]
+tests = [
+  "app/src/settings_view/privacy_page_tests.rs::data_management_widget_is_omitted_when_warp_cloud_is_disabled",
+  "app/src/settings_view/privacy_page_tests.rs::data_management_url_is_none_when_warp_cloud_is_disabled",
+]
+reapply = "Omit DataManagementWidget when warp cloud is off; use links::privacy_policy_url()."
+
+[[feature]]
+id = "oz-disabled"
+summary = "Warp-hosted cloud agents (Oz), handoff, Factory, cloud environments and their entry points are off"
+docs = "docs/architecture/cloud-surface-audit.md#gated-oz-platform-entry-points"
+gate = "oz_enabled_for / cloud_agents_enabled_for are false for Oss; CLOUD_AGENT_FEATURES stripped"
+files = [
+  "app/src/ai/agent_sdk/mod.rs",
+  "app/src/ai/agent_conversations_model.rs",
+  "app/src/ai/agent_management/view.rs",
+  "app/src/ai/orchestration/snapshots.rs",
+  "app/src/ai/skills/bundled.rs",
+  "app/src/lib.rs",
+  "app/src/uri/mod.rs",
+  "app/src/workspace/hoa_onboarding/hoa_onboarding_flow.rs",
+  "app/src/workspace/view.rs",
+  "app/src/workspace/view/cloud_agent_capacity_modal/mod.rs",
+  "app/src/workspace/view/openwarp_launch_modal/view.rs",
+  "app/src/settings_view/environments_page.rs",
+  "app/src/settings_view/features_page.rs",
+  "crates/warp_tui/src/handoff/model.rs",
+  "crates/warp_tui/src/orchestration_model.rs",
+]
+anchors = ["app/src/uri/mod.rs", "app/src/ai/skills/bundled.rs"]
+tests = [
+  "crates/warp_core/src/channel/state_tests.rs::oz_is_never_enabled_for_oss_even_with_an_oz_root",
+  "crates/warp_core/src/channel/state_tests.rs::oss_policy_removes_oz_platform_entry_points_but_keeps_local_harnesses",
+  "app/src/ai/skills/bundled_tests.rs::oz_platform_skills_follow_the_oz_skills_flag_and_local_skills_stay_active",
+  "app/src/ai/agent_sdk/driver/standby_bootstrap_tests.rs::standby_command_is_rejected_when_cloud_agents_are_unavailable",
+]
+reapply = "Gate every new Oz entry point on ChannelState::cloud_agents_enabled() / oz_enabled(); keep URI parsing intact, return early in handlers."
+
+[[feature]]
+id = "warp-inc-links"
+summary = "No Warp Slack, issue tracker, docs footer or feedback form; privacy and license links point at the fork"
+docs = "docs/architecture/cloud-surface-audit.md"
+gate = "links::warp_inc_links_enabled(), links::feedback_form_url() -> None"
+files = [
+  "app/src/util/links.rs",
+  "app/src/resource_center/view.rs",
+  "app/src/search/slash_command_menu/static_commands/commands.rs",
+]
+anchors = ["app/src/util/links.rs"]
+tests = [
+  "app/src/util/links_tests.rs::oss_build_does_not_surface_warp_inc_links",
+  "app/src/util/links_tests.rs::oss_has_no_feedback_form",
+  "app/src/util/links_tests.rs::oss_privacy_policy_points_at_the_fork_wiki",
+]
+reapply = "Route Warp Inc. destinations through util/links.rs and hide the entry point when warp_inc_links_enabled() is false."
+
+[[feature]]
+id = "hosted-changelog-disabled"
+summary = "No fetch of Warp's hosted changelog"
+docs = "docs/features/implemented/local-first.md"
+gate = "ChannelState::warp_cloud_enabled()"
+files = [
+  "app/src/autoupdate/changelog.rs",
+  "app/src/changelog_model.rs",
+  "app/src/workspace/mod.rs",
+]
+anchors = ["app/src/autoupdate/changelog.rs"]
+tests = ["app/src/autoupdate/changelog_tests.rs::get_current_changelog_skips_network_when_warp_cloud_is_disabled"]
+reapply = "Return before the network fetch when !ChannelState::warp_cloud_enabled()."
+
+[[feature]]
+id = "llm-list-offline"
+summary = "The model list is not fetched from Warp's server"
+docs = "docs/features/implemented/local-first.md"
+gate = "ChannelState::warp_cloud_enabled()"
+files = ["app/src/ai/llms.rs"]
+anchors = ["app/src/ai/llms.rs"]
+tests = []
+reapply = "Skip the server refresh in ai/llms.rs when !ChannelState::warp_cloud_enabled()."
+
+[[feature]]
+id = "self-hosted-remote-control"
+summary = "Remote control / session sharing goes to a user-run synthet/warp-remote server, never Warp's service"
+docs = "docs/guides/self-hosted-remote-control.md"
+gate = "SYNTH_WARP_REMOTE_CONTROL_URL, shared_session::self_hosted::is_enabled()"
+files = [
+  "app/src/terminal/shared_session/*.rs",
+  "app/src/terminal/shared_session/sharer/network.rs",
+  "app/src/terminal/shared_session/viewer/network.rs",
+  "app/src/terminal/view.rs",
+  "app/src/terminal/view/shared_session/view_impl.rs",
+  "app/src/terminal/local_tty/terminal_view_adaptor.rs",
+  "app/src/pane_group/mod.rs",
+  "app/src/ai/blocklist/agent_view/agent_input_footer/mod.rs",
+]
+anchors = ["app/src/terminal/shared_session/self_hosted.rs", "app/src/bin/oss.rs"]
+tests = [
+  "app/src/terminal/shared_session/self_hosted_tests.rs::web_origin_maps_websocket_schemes_and_keeps_ports",
+  "app/src/terminal/shared_session/self_hosted_tests.rs::env_flag_accepts_common_truthy_spellings_only",
+]
+reapply = "Sharer/viewer connect with self_hosted::connect_headers(); oss.rs applies SYNTH_WARP_REMOTE_CONTROL_URL and rejects Warp hosts."
+
+[[feature]]
+id = "windows-job-objects"
+summary = "Processes Warp spawns on Windows live in job objects and die with Warp; spawn retries without breakaway"
+docs = "docs/guides/oss-windows-runtime-warnings.md"
+gate = "crates/command/src/windows.rs Job"
+files = [
+  "crates/command/src/*.rs",
+  "app/src/terminal/model/session/command_executor/local_command_executor.rs",
+  "crates/warp_terminal/src/local_tty/windows/*.rs",
+]
+anchors = ["crates/command/src/windows.rs"]
+tests = [
+  "crates/command/src/windows_tests.rs::terminate_kills_processes_started_by_the_assigned_process",
+  "app/src/terminal/model/session/command_executor/local_command_executor_tests.rs::dropping_command_future_kills_descendant_process",
+]
+reapply = "Assign each LocalCommandExecutor child to a Job; retry CreateProcess without CREATE_BREAKAWAY_FROM_JOB on access denied."
+
+[[feature]]
+id = "context-chip-backoff"
+summary = "Git and Kubernetes prompt chips skip PowerShell startup and stop re-running after failures"
+docs = "docs/guides/oss-windows-runtime-warnings.md"
+gate = "Runtime policy in context_chips/current_prompt.rs"
+files = [
+  "app/src/context_chips/*.rs",
+  "app/src/terminal/model/session.rs",
+]
+anchors = ["app/src/context_chips/current_prompt.rs"]
+tests = [
+  "app/src/context_chips/current_prompt_tests.rs::test_failed_kubernetes_chip_is_not_rerun_on_later_prompts",
+  "app/src/context_chips/current_prompt_tests.rs::test_failed_git_chip_is_not_rerun_until_the_directory_changes",
+]
+reapply = "Keep the failure backoff keyed on directory (git) and kubeconfig mtime (kubernetes); cmd.exe variant for local PowerShell."
+
+[[feature]]
+id = "claude-hooks-windows"
+summary = "Claude Code integration on Windows uses the fork's PowerShell hooks instead of the bash plugin"
+docs = "docs/guides/claude-code-warp-windows-hooks.md"
+gate = "can_auto_install() is false on Windows"
+files = [
+  "app/src/terminal/cli_agent_sessions/plugin_manager/claude.rs",
+  "app/src/pane_group/pane/local_harness_launch.rs",
+]
+anchors = ["app/src/terminal/cli_agent_sessions/plugin_manager/claude.rs"]
+tests = [
+  "app/src/terminal/cli_agent_sessions/plugin_manager/claude_tests.rs::can_auto_install_is_false_on_windows",
+  "app/src/terminal/cli_agent_sessions/plugin_manager/claude_tests.rs::windows_user_hooks_installed_when_scripts_and_settings_present",
+]
+reapply = "On Windows, detect the PowerShell hooks from scripts/install_claude_warp_hooks_windows.ps1 and never auto-install the bash plugin."
+
+[[feature]]
+id = "bundled-themes"
+summary = "41 bundled themes with plain, unique display names"
+docs = "docs/features/implemented/local-first.md"
+gate = "app/src/themes/bundled_themes.rs catalog"
+files = ["app/src/themes/*.rs"]
+anchors = ["app/src/themes/bundled_themes.rs"]
+tests = [
+  "app/src/themes/bundled_themes_tests.rs::embedded_catalog_registers_unique_themes_with_plain_names",
+  "app/src/themes/theme_tests.rs::default_theme_config_contains_full_bundled_catalog",
+]
+reapply = "Register the embedded catalog from bundled_themes.rs in default_themes.rs."
+
+# Diverged files that carry no feature: dead-code allows that keep stripped surfaces compiling,
+# log-level demotions, and upstream-sync fixups. Listed so `--upstream` can flag anything new.
+[[incidental]]
+files = [
+  "app/src/view_components/dropdown.rs",
+  "app/src/ui_components/tab_selector.rs",
+  "app/src/terminal/share_block_modal.rs",
+  "app/src/workspace/native_modal.rs",
+  "crates/warp_terminal/src/model/grid/resize.rs",
+]
+reason = "#[allow(dead_code)] on surfaces kept for upstream merges, log-level demotions, debug-only cfg"

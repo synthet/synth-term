@@ -120,6 +120,7 @@ impl JobObject {
 /// outliving Warp is left to Warp's own job object (see [`init`]), which a child
 /// stays in when it is spawned without `CREATE_BREAKAWAY_FROM_JOB`.
 #[derive(Debug)]
+// SYNTH-FORK(windows-job-objects): children die with Warp.
 pub struct ProcessTreeJob(win32job::Job);
 
 impl ProcessTreeJob {

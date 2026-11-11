@@ -80,6 +80,25 @@ So the fork ungates the UI but does not fabricate a backend:
   session types, CLI commands, deeplinks, and skills stay hidden
   ([cloud-surface-audit.md § Oz platform](cloud-surface-audit.md#gated-oz-platform-entry-points)).
 
+## Fork feature registry
+
+Every fork change is registered in [`fork/features.toml`](../../fork/features.toml) so an upstream
+merge cannot silently undo it. Each entry has a stable `id`, the `files` it claims, the `anchors`
+that must carry a `// SYNTH-FORK(<id>): …` comment at the gate, any upstream files it deletes
+(`absent`), the guard `tests` that assert the fork's behavior, and a `reapply` recipe.
+
+Two scripts enforce it, both in CI (`fork-guards` job) and in the
+[`sync-upstream-fork`](../../.claude/skills/sync-upstream-fork/SKILL.md) procedure:
+
+| Script | Fails when |
+|---|---|
+| `python -I scripts/ci/check_fork_features.py` | a marker, guard test or docs page is missing, a deleted file is back, or a marker names an unknown ID. `--upstream FETCH_HEAD` also lists diverged Rust files no feature claims; `--require-tests` fails on unguarded features |
+| `python -I scripts/ci/check_fork_boundary.py` | a sign-up, upgrade, credits or Warp-feedback string literal appears that is not in the reviewed [`fork/boundary-baseline.txt`](../../fork/boundary-baseline.txt) |
+
+A fork change is not done until it has a registry entry, a marker at its gate, and a guard test
+that asserts the fork's value, so a merge that takes upstream's side fails a test. Put the marker
+on the gate line itself, or prefix the existing `// Synth Warp is …:` comment there.
+
 ## When stripping a cloud surface
 
 Keep the client compiling after billing/Drive/hosted-AI removals:

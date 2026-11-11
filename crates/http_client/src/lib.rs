@@ -442,6 +442,7 @@ fn is_warp_server_origin(url: &reqwest::Url) -> bool {
     .any(|candidate| candidate.origin() == url.origin())
 }
 
+// SYNTH-FORK(server-disabled-root): refuse Warp-hosted hosts while warp cloud is off.
 fn should_block_hosted_warp_request(url: &reqwest::Url) -> bool {
     !ChannelState::warp_cloud_enabled() && url.host_str().is_some_and(is_hosted_warp_cloud_host)
 }

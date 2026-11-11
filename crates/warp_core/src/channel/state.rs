@@ -651,6 +651,7 @@ impl Drop for CloudAgentsEnabledForTest {
     }
 }
 
+// SYNTH-FORK(oss-channel-policy): strips cloud-agent, control-plane and hosted-AI flags for Oss.
 pub fn filter_unsupported_features_for(
     flags: &mut HashSet<FeatureFlag>,
     channel: Channel,

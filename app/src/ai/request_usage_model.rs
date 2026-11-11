@@ -504,7 +504,7 @@ impl AIRequestUsageModel {
     /// If the current time is past the next refresh time, then the number of remaining reqs is the limit.
     #[allow(dead_code)]
     fn requests_remaining(&self) -> usize {
-        // Synth Warp is commercial-free: treat quotas as unlimited.
+        // SYNTH-FORK(no-billing-ui): Synth Warp is commercial-free: treat quotas as unlimited.
         self.request_limit().max(1)
     }
 

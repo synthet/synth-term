@@ -284,7 +284,7 @@ impl UriHost {
                 }
             }
             UriHost::Conversation => {
-                // Synth Warp is local-first: these are Warp-hosted cloud conversations.
+                // SYNTH-FORK(oz-disabled): Synth Warp is local-first: these are Warp-hosted cloud conversations.
                 if !FeatureFlag::CloudConversations.is_enabled() {
                     log::info!("Ignoring cloud conversation link; unavailable in this build");
                     return;

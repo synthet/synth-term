@@ -1992,6 +1992,7 @@ impl LLMPreferences {
         team_uid: Option<ServerId>,
         ctx: &mut ModelContext<Self>,
     ) {
+        // SYNTH-FORK(llm-list-offline): the model list comes from Warp's server.
         if !ChannelState::warp_cloud_enabled() {
             return;
         }
