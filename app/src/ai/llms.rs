@@ -1993,7 +1993,7 @@ impl LLMPreferences {
         ctx: &mut ModelContext<Self>,
     ) {
         // SYNTH-FORK(llm-list-offline): the model list comes from Warp's server.
-        if !ChannelState::warp_cloud_enabled() {
+        if !fetches_models_from_warp_server() {
             return;
         }
         // Don't try to fetch auth'd models if the user is not logged in yet.
@@ -2027,7 +2027,7 @@ impl LLMPreferences {
 
     /// No auth required (i.e. to populate the pre-login onboarding picker).
     fn refresh_public_models(&self, ctx: &mut ModelContext<Self>) {
-        if !ChannelState::warp_cloud_enabled() {
+        if !fetches_models_from_warp_server() {
             return;
         }
         let ai_api_client = ServerApiProvider::as_ref(ctx).get_ai_client();
@@ -2416,6 +2416,12 @@ fn custom_llm_info_from(endpoint: &CustomEndpoint, model: &CustomEndpointModel) 
         discount_percentage: None,
         context_window: LLMContextWindow::default(),
     }
+}
+
+/// Whether the model list is fetched from Warp's server. Synth Warp never reaches it,
+/// so the picker keeps its built-in defaults.
+fn fetches_models_from_warp_server() -> bool {
+    ChannelState::warp_cloud_enabled()
 }
 
 #[cfg(test)]

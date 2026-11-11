@@ -3,7 +3,7 @@ use warp_core::channel::ChannelState;
 use super::{
     AgentAttributionToggleState, GrokSubscriptionButtonAction, byok_backend_available,
     custom_inference_description_paragraphs, derive_agent_attribution_toggle_state,
-    grok_subscription_button_action, provider_keys_editable,
+    grok_subscription_button_action, is_active_ai_offered, provider_keys_editable,
 };
 use crate::workspaces::workspace::AdminEnablementSetting;
 
@@ -182,4 +182,10 @@ fn oss_unit_tests_have_no_byok_backend() {
 fn backend_prerequisite_is_not_shown_for_custom_endpoints_alone() {
     let text = custom_inference_description_paragraphs(false, true, false, false).join("\n");
     assert!(!text.contains("not used"), "{text}");
+}
+
+#[test]
+fn active_ai_is_not_offered_in_oss() {
+    // Active AI (next command, prompt suggestions, code banners) is Warp-hosted inference.
+    assert!(!is_active_ai_offered());
 }

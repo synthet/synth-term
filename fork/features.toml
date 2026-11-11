@@ -227,7 +227,7 @@ files = [
   "app/src/settings_view/agent_profiles_page.rs",
 ]
 anchors = ["app/src/settings_view/warp_agent_page.rs"]
-tests = []
+tests = ["app/src/settings_view/warp_agent_page_tests.rs::active_ai_is_not_offered_in_oss"]
 reapply = "Wrap each hosted category push in build_page with `if ChannelState::warp_hosted_ai_enabled()`; the section slug() stays \"Warp Agent\"."
 
 [[feature]]
@@ -326,8 +326,8 @@ docs = "docs/features/implemented/local-first.md"
 gate = "ChannelState::warp_cloud_enabled()"
 files = ["app/src/ai/llms.rs"]
 anchors = ["app/src/ai/llms.rs"]
-tests = []
-reapply = "Skip the server refresh in ai/llms.rs when !ChannelState::warp_cloud_enabled()."
+tests = ["app/src/ai/llms_tests.rs::model_list_is_not_fetched_from_warp_in_oss"]
+reapply = "Both model refreshes in ai/llms.rs return early unless fetches_models_from_warp_server()."
 
 [[feature]]
 id = "self-hosted-remote-control"
