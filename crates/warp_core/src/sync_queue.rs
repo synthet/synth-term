@@ -317,6 +317,7 @@ impl<T: SyncQueueTaskTrait> SyncQueue<T> {
     /// causing receivers to resolve to `Err(Canceled)`. The currently executing task
     /// (if any) is aborted via its `AbortHandle`.
     pub fn cancel_all(&self) {
+        // SYNTH-FORK(sync-queue-cancel-order): drain queued tasks before aborting the running one.
         // Drain all pending tasks from the map first. Dropping the QueuedTask entries
         // drops their oneshot senders, signaling cancellation to receivers. This must
         // happen before the abort: once the running task is aborted, the processor

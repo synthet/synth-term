@@ -5,6 +5,7 @@
 //! nothing to restore (warpdotdev/warp#15269). Knowing that the OS started the teardown lets us keep
 //! the panes and the snapshot as they were.
 
+// SYNTH-FORK(windows-session-end-keeps-tabs): session-end latch that keeps tabs for restore.
 use std::sync::atomic::{AtomicBool, Ordering};
 
 static SESSION_ENDING: AtomicBool = AtomicBool::new(false);

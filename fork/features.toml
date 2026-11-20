@@ -69,6 +69,7 @@ files = [
   "crates/warp_core/src/channel/mod.rs",
   "crates/warp_core/src/channel/state.rs",
   "app/src/features.rs",
+  "crates/warp_tui/src/handoff/tests.rs",
 ]
 anchors = [
   "crates/warp_core/src/channel/mod.rs",
@@ -453,3 +454,33 @@ files = [
   "crates/warp_terminal/src/model/grid/resize.rs",
 ]
 reason = "#[allow(dead_code)] on surfaces kept for upstream merges, log-level demotions, debug-only cfg"
+
+[[feature]]
+id = "windows-session-end-keeps-tabs"
+summary = "When Windows ends the session, dying shells don't close their panes or tabs and session saves are skipped, so all tabs restore after a reboot"
+docs = "app/src/system/shutdown.rs"
+gate = "system::shutdown::note_session_ending / is_session_ending; SetProcessShutdownParameters(0x3FF) in platform/windows.rs"
+files = [
+  "app/src/system.rs",
+  "app/src/system/shutdown.rs",
+  "app/src/platform/windows.rs",
+  "app/src/pane_group/pane/terminal_pane.rs",
+  "app/src/workspace/global_actions.rs",
+]
+anchors = ["app/src/system/shutdown.rs"]
+tests = [
+  "app/src/system/shutdown_tests.rs::note_session_ending_latches",
+]
+reapply = "Latch note_session_ending() from the Windows session-end handler; terminal_pane skips closing on shell exit and global_actions skips the session save while is_session_ending()."
+
+[[feature]]
+id = "sync-queue-cancel-order"
+summary = "SyncQueue::cancel_all drains queued tasks before aborting the running one, so no queued task runs after a cancel"
+docs = "crates/warp_core/src/sync_queue.rs"
+gate = "SyncQueue::cancel_all: task_map.clear() before active_task_handle.abort()"
+files = ["crates/warp_core/src/sync_queue.rs"]
+anchors = ["crates/warp_core/src/sync_queue.rs"]
+tests = [
+  "crates/warp_core/src/sync_queue_tests.rs::cancel_all_cancels_running_and_queued_tasks",
+]
+reapply = "In cancel_all, clear task_map first, then take and abort active_task_handle (fork fix from PR #17)."
