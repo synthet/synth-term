@@ -899,7 +899,13 @@ impl warpui::SingletonEntity for AgentDriverRunner {}
 /// server configured runs without a Warp account, team, Drive or Oz task. The harness CLI
 /// authenticates with its own login or API key.
 fn is_local_only_harness_run(args: &RunAgentArgs) -> bool {
-    args.harness != Harness::Oz && args.task_id.is_none() && !ChannelState::warp_cloud_enabled()
+    is_local_only_harness(args.harness, args.task_id.is_some())
+}
+
+/// The shared predicate behind [`is_local_only_harness_run`], also used by
+/// `AgentDriver::create`'s login check, so the CLI auth gate and the driver agree.
+fn is_local_only_harness(harness: Harness, has_task_id: bool) -> bool {
+    harness != Harness::Oz && !has_task_id && !ChannelState::warp_cloud_enabled()
 }
 
 fn resolve_agent_driver_team_scope(

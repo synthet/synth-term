@@ -463,3 +463,35 @@ fn apply_transport_fallback_swaps_the_harness_and_the_transport() {
     assert!(matches!(kind, HarnessKind::ThirdParty(_)));
     assert_eq!(transport, HarnessTransport::Pty);
 }
+
+/// Synth Warp is local-first: a locally issued conversation has no server copy, so uploads
+/// return before asking for an upload target (which the local client refuses to provide).
+#[test]
+fn uploads_skip_locally_issued_conversations() {
+    use crate::ai::agent::api::ServerConversationToken;
+    use crate::server::server_api::local_harness_support::LocalHarnessSupportClient;
+    use crate::terminal::model::block::SerializedBlock;
+
+    let client = LocalHarnessSupportClient::new(Arc::new(http_client::Client::new()));
+    let token = ServerConversationToken::new("local-test".to_string());
+
+    futures::executor::block_on(super::upload_block_snapshot(
+        &client,
+        &token,
+        SerializedBlock::new_for_test(b"ls".to_vec(), b"out".to_vec()),
+    ))
+    .expect("block snapshot upload is skipped");
+
+    let usage =
+        futures::executor::block_on(super::transcript_persistence::upload_captured_transcript(
+            &client,
+            &token,
+            super::transcript_persistence::CapturedTranscript {
+                transcript_body: b"{}".to_vec(),
+                usage_request: None,
+                needs_retry: false,
+            },
+        ))
+        .expect("transcript upload is skipped");
+    assert!(usage.into_request().is_none());
+}

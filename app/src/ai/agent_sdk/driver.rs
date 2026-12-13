@@ -1435,9 +1435,8 @@ impl AgentDriver {
         // This should be impossible, since we enforce login before reaching this point.
         // Synth Warp is local-first: a third-party harness with no Warp server and no Oz task
         // runs without a Warp account (the root view never shows an auth screen in this build).
-        let local_only_harness_run = options.selected_harness != Harness::Oz
-            && options.task_id.is_none()
-            && !warp_core::channel::ChannelState::warp_cloud_enabled();
+        let local_only_harness_run =
+            super::is_local_only_harness(options.selected_harness, options.task_id.is_some());
         if !local_only_harness_run && !AuthStateProvider::as_ref(ctx).get().is_logged_in() {
             return Err(AgentDriverError::NotLoggedIn);
         }

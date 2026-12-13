@@ -39,7 +39,7 @@ pub(crate) fn harness_support_client_for(
         server_api
     } else {
         Arc::new(LocalHarnessSupportClient::new(
-            server_api.owned_http_client(),
+            server_api.owned_external_http_client(),
         ))
     }
 }

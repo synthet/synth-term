@@ -1225,6 +1225,7 @@ fn agent_run_scope_falls_back_to_personal_for_an_unparseable_team_uid() {
 /// Synth Warp is local-first: with no Warp server, a third-party harness run needs no Warp
 /// login, while the built-in agent and task-bound runs still go through auth.
 #[test]
+#[serial_test::serial]
 fn local_only_harness_run_does_not_require_warp_auth() {
     assert!(!warp_core::channel::ChannelState::warp_cloud_enabled());
     for harness in ["claude", "codex", "gemini"] {
@@ -1244,6 +1245,9 @@ fn local_only_harness_run_does_not_require_warp_auth() {
     let task_bound =
         parse_run_agent_args(&["agent", "run", "--harness", "codex", "--task-id", TASK_ID]);
     assert!(!is_local_only_harness_run(&task_bound));
+    assert!(command_requires_auth(&CliCommand::Agent(
+        AgentCommand::Run(task_bound)
+    )));
 }
 
 #[test]

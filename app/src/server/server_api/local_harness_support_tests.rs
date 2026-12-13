@@ -52,6 +52,7 @@ fn task_bound_operations_fail_instead_of_reaching_the_network() {
 }
 
 #[test]
+#[serial_test::serial]
 fn shipped_build_selects_the_local_client() {
     assert!(!ChannelState::warp_cloud_enabled());
     let client = harness_support_client_for(Arc::new(ServerApi::new_for_test()));
