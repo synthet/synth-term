@@ -13,3 +13,5 @@ okf_version: 0.1
 The Zed × Warp hybrid is the main planned surface. Start at [zed-warp/overview.md](../../zed-warp/overview.md); roadmap at [zed-warp/roadmap.md](../../zed-warp/roadmap.md).
 
 Fork leftovers from Cursor chats (not hybrid): [planning/conversation-backlog.md](../../planning/conversation-backlog.md).
+
+Synth Term roadmap (native local agents, persistence, release): [specs/SYNTH-TERM-ROADMAP](../../../specs/SYNTH-TERM-ROADMAP/README.md).
