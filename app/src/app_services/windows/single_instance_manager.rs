@@ -145,6 +145,19 @@ impl SingleInstanceManager {
             .map(|handle| handle.is_some())
             .map_err(Clone::clone)
     }
+
+    /// Tries again to take the single-instance mutex, e.g. because the instance that held it
+    /// has since exited (a restart). Returns whether this process is now the sole instance.
+    pub(super) fn retry_become_sole_running_instance() -> Result<bool, Error> {
+        let mut mutex = SOLE_INSTANCE_MUTEX.lock();
+        if !matches!(&*mutex, Ok(Some(_))) {
+            *mutex = try_create_mutex();
+        }
+        mutex
+            .as_ref()
+            .map(|handle| handle.is_some())
+            .map_err(Clone::clone)
+    }
 }
 
 impl Entity for SingleInstanceManager {

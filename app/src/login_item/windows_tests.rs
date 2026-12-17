@@ -122,6 +122,53 @@ fn unregister_leaves_other_values_alone() {
 }
 
 #[test]
+fn repoint_updates_stale_path() {
+    let scratch = ScratchSubkey::new("repoint_updates_stale_path");
+    register_in(
+        HKEY_CURRENT_USER,
+        &scratch.path,
+        "Warp",
+        &PathBuf::from(r"C:\old\warp.exe"),
+    )
+    .unwrap();
+    repoint_if_stale_in(
+        HKEY_CURRENT_USER,
+        &scratch.path,
+        "Warp",
+        &PathBuf::from(r"C:\new\warp-oss.exe"),
+    )
+    .unwrap();
+    assert_eq!(
+        scratch.read("Warp").as_deref(),
+        Some(r#""C:\new\warp-oss.exe""#)
+    );
+}
+
+#[test]
+fn repoint_does_not_re_add_removed_entry() {
+    let scratch = ScratchSubkey::new("repoint_does_not_re_add_removed_entry");
+    repoint_if_stale_in(
+        HKEY_CURRENT_USER,
+        &scratch.path,
+        "Warp",
+        &PathBuf::from(r"C:\new\warp-oss.exe"),
+    )
+    .unwrap();
+    assert!(scratch.read("Warp").is_none());
+}
+
+#[test]
+fn repoint_missing_subkey_is_ok() {
+    repoint_if_stale_in(
+        HKEY_CURRENT_USER,
+        r"Software\Warp\LoginItemTests\does-not-exist",
+        "Warp",
+        &PathBuf::from(r"C:\warp.exe"),
+    )
+    .unwrap();
+}
+
+#[test]
 fn unregister_missing_subkey_is_ok() {
     unregister_in(
         HKEY_CURRENT_USER,

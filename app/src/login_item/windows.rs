@@ -13,7 +13,7 @@ use warp_core::channel::ChannelState;
 use warp_errors::report_if_error;
 use warpui::{AppContext, SingletonEntity};
 use winreg::RegKey;
-use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
+use winreg::enums::{HKEY_CURRENT_USER, KEY_QUERY_VALUE, KEY_SET_VALUE};
 
 use crate::terminal::general_settings::GeneralSettings;
 
@@ -27,6 +27,21 @@ pub(super) fn maybe_register_app_as_login_item(ctx: &mut AppContext) {
             // App is already registered as a login item. Don't re-register — the
             // user may have manually removed us via Settings → Apps → Startup or
             // Task Manager, and re-adding on every launch would override that.
+            //
+            // But if our entry is still there and points at a different exe (the
+            // install moved, e.g. Programs\Warp → Programs\SynthTerm), repoint it so
+            // sign-in doesn't keep launching a stale copy next to this one.
+            if let Some(exe) = current_exe_path() {
+                let value_name = login_item_value_name();
+                ctx.spawn(
+                    async move {
+                        if let Err(err) = repoint_if_stale(&value_name, &exe) {
+                            log::warn!("Failed to update Warp's login item path: {err}");
+                        }
+                    },
+                    |_, _, _| {},
+                );
+            }
             return;
         }
 
@@ -107,6 +122,38 @@ fn register_in(
     let hkey = RegKey::predef(hive);
     let (run_key, _) = hkey.create_subkey(subkey)?;
     let quoted = format!("\"{}\"", exe.display());
+    run_key.set_value(value_name, &quoted)
+}
+
+/// Rewrites the startup registry value under `value_name` to point at `exe`, but only if the
+/// value exists and currently points elsewhere. A missing value (the user removed us from
+/// startup) is left missing.
+fn repoint_if_stale(value_name: &str, exe: &Path) -> std::io::Result<()> {
+    repoint_if_stale_in(HKEY_CURRENT_USER, RUN_SUBKEY, value_name, exe)
+}
+
+fn repoint_if_stale_in(
+    hive: winreg::HKEY,
+    subkey: &str,
+    value_name: &str,
+    exe: &Path,
+) -> std::io::Result<()> {
+    let hkey = RegKey::predef(hive);
+    let run_key = match hkey.open_subkey_with_flags(subkey, KEY_QUERY_VALUE | KEY_SET_VALUE) {
+        Ok(k) => k,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(err) => return Err(err),
+    };
+    let current: String = match run_key.get_value(value_name) {
+        Ok(v) => v,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(err) => return Err(err),
+    };
+    let quoted = format!("\"{}\"", exe.display());
+    if current.eq_ignore_ascii_case(&quoted) {
+        return Ok(());
+    }
+    log::info!("Repointing login item from {current} to {quoted}");
     run_key.set_value(value_name, &quoted)
 }
 
