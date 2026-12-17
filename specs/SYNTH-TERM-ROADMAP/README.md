@@ -5,7 +5,7 @@ Elaborated from `synth-term-consolidated-spec-2026-11-26.md` against `master` at
 
 | File | What |
 |---|---|
-| [spec.md](spec.md) | Product direction, the baseline, decisions (owner to confirm), architecture mapped to modules, milestones, cross-cutting ACs, verification matrix |
+| [spec.md](spec.md) | Product direction, the baseline, decisions (accepted 2026-12-16), architecture mapped to modules, milestones, cross-cutting ACs, verification matrix |
 | [tasks.md](tasks.md) | 108 task rows (one PR each), AC traceability, execution order |
 | [tasks-import.md](tasks-import.md) | The same tasks renumbered `T-n` with global `AC-n` for `flow_import_tasks`; covered rows left out |
 | [items/](items/) | One spec per backlog ID (37) |
@@ -42,6 +42,6 @@ Since the baseline, `warp-zh416`, `warp-i06tj`, `warp-fomua` and `warp-9wwt2` ar
 
 - Paths are relative to the repo root. `<branch>:<path>` cites a file that exists only on that branch.
 - A file marked "(new)" is proposed, not existing.
-- "(owner to confirm)" marks a recommendation the owner hasn't approved yet. On 2026-12-16 the agent took the recommended option on each of them as the working
-  choice (chosen by the agent; owner to confirm). [spec.md](spec.md) §9 lists the ones that had no single recommendation.
+- The owner accepted the recommended option for every decision on 2026-12-16. "(owner accepted)" marks those recommendations.
+  "(owner to confirm)" and "Still open" mark the few that have no recommendation yet; [spec.md](spec.md) §9 lists them.
 - The product name is Synth Term. "Synth Warp" appears only when quoting current code or describing migration.

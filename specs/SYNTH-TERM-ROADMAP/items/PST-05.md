@@ -41,7 +41,7 @@ One coarse task, done after TRM-02 (host profiles) and PST-02 (descriptors).
 3. **Reconnect UX.**
    - The pane shows disconnected, reconnecting or failed states.
    - Backoff keeps the existing `MAX_RECONNECT_ATTEMPTS` constant for the remote-server path.
-   - For tmux profiles, the retry is manual (owner to confirm).
+   - For tmux profiles, the retry is manual (owner accepted).
 4. Leave the deprecated tmux **Warpify wrapper** alone. This is an explicit profile, not the
    wrapper ("unwire, don't delete").
 
@@ -85,7 +85,7 @@ One coarse task, done after TRM-02 (host profiles) and PST-02 (descriptors).
   state).
 - Upstream `crates/remote_server`: reuse its reconnect constants; don't fork its protocol.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - **tmux only, or also `zellij`/`screen`:** recommend tmux only.
 - **Retry for tmux profiles:** recommend manual reconnect. Alternative: automatic with backoff.
 

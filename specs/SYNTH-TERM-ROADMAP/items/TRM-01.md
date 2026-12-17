@@ -41,7 +41,7 @@ stress and soak tests. It also requires that unrelated user processes are never 
 ## Proposed change
 1. **Re-measure and inventory (M0, no code).**
    - Run master on Windows 11 with the default prompt in 3 to 5 tabs (git repos and non-repos)
-     for a fixed period (recommend 8 h, owner to confirm).
+     for a fixed period (recommend 8 h, owner accepted).
    - Sample `pwsh.exe`, `cmd.exe`, `conhost.exe` and `git.exe` counts, with parent PIDs, every
      10 min, then once after quitting.
    - Produce a spawn-site inventory: every caller of `command::r#async::Command` and
@@ -51,7 +51,7 @@ stress and soak tests. It also requires that unrelated user processes are never 
      2026-10-26 report.
 2. **Chip timeout and in-flight abort.**
    - Give `for_shell_generator` and the built-in shell chips a bounded `shell_command_timeout`
-     (recommend 10 s, owner to confirm, since no precedent exists).
+     (recommend 10 s, owner accepted, since no precedent exists).
    - Make sure a fingerprint change or a refresh aborts the in-flight generator. The existing
      `generator_handle.abort()` plus the drop gives `ProcessTreeJob` termination.
    - Update the `None` assertion in `app/src/context_chips/current_prompt_tests.rs`.
@@ -61,7 +61,7 @@ stress and soak tests. It also requires that unrelated user processes are never 
    - Keep breakaway only where survival is intended and documented: terminal shells, and the
      installer/updater handoff if any.
    - When the user intentionally closes a tab, terminate that shell's tree through a per-shell
-     `ProcessTreeJob` assigned after `CreateProcessW` (owner to confirm; this changes what users
+     `ProcessTreeJob` assigned after `CreateProcessW` (owner accepted; this changes what users
      see when an agent CLI is running in a closed tab).
    - Never terminate by image name or by a PID that Synth Term did not spawn.
 4. **Soak and stress harness.**
@@ -95,7 +95,7 @@ stress and soak tests. It also requires that unrelated user processes are never 
 - **TRM-01/AC-5**: When Synth Term exits, no auxiliary process it spawned without a documented
   survival reason shall remain running.
 - **TRM-01/AC-6**: When the user intentionally closes a terminal tab, Synth Term shall end that
-  shell's process tree within the grace period (owner to confirm) while leaving every other shell
+  shell's process tree within the grace period (owner accepted) while leaving every other shell
   running.
 - **TRM-01/AC-7**: While the soak harness runs chip refresh and tab create/close loops, Synth Term
   shall return owned process and handle counts to baseline within the grace period after each
@@ -106,7 +106,7 @@ stress and soak tests. It also requires that unrelated user processes are never 
 ## Test plan
 | Platform | How |
 |---|---|
-| Windows 11 | `cargo nextest run -p command -p warp -E 'test(local_command_executor) or test(windows) or test(current_prompt)'`; `script/windows/soak-chips.ps1` for 1 h in CI-like conditions and 8 h manually (durations owner to confirm); Process Explorer check of tree ownership; a second Synth Term instance running during the soak (AC-8) |
+| Windows 11 | `cargo nextest run -p command -p warp -E 'test(local_command_executor) or test(windows) or test(current_prompt)'`; `script/windows/soak-chips.ps1` for 1 h in CI-like conditions and 8 h manually (durations owner accepted); Process Explorer check of tree ownership; a second Synth Term instance running during the soak (AC-8) |
 | macOS | The same nextest filter (shared chip logic); a short soak with zsh |
 | Linux | The same nextest filter; a short soak with bash; `ps --ppid` check |
 
@@ -126,7 +126,7 @@ stress and soak tests. It also requires that unrelated user processes are never 
   same rules).
 - Upstream issue 15894 (polling of non-repo directories; addressed by 1e727953).
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - **Chip timeout value:** recommend 10 s. Alternative: 30 s, the refresh interval.
 - **Shell tree on intentional tab close:** recommend terminating the tree. Alternative: keep
   today's breakaway survival.

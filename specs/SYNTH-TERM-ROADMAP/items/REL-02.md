@@ -48,9 +48,9 @@ isolation is fully owned by the SYNTH-TERM rename.
    - Set `-REQUIRE_SIGNATURES` whenever signing is configured, and extend `Assert-ValidSignature` to
      the app exe.
    - Skip with a warning when the variables are absent.
-   - Delete `build_inno_sign_tool_command.ps1` once `sign.ps1` replaces it (owner to confirm).
+   - Delete `build_inno_sign_tool_command.ps1` once `sign.ps1` replaces it (owner accepted).
    - Check whether the bundled `conpty.dll` / `OpenConsole.exe` are already Microsoft-signed.
-2. **macOS / Linux signing** (owner to confirm; needs an Apple Developer ID). Make `script/macos/bundle`
+2. **macOS / Linux signing** (owner accepted; needs an Apple Developer ID). Make `script/macos/bundle`
    read fork-owned env names, with no GCP Secret Manager for the OSS channel. Keep
    `--read-passwords-from-env` as the only path. Linux: GPG-sign the packages plus `SHA256SUMS`; the
    key is the owner's, never committed.
@@ -63,7 +63,7 @@ isolation is fully owned by the SYNTH-TERM rename.
 4. **Updates.** Keep OSS updates off. Any future update channel must verify a signature over the
    manifest and the artifact, support rollback to the previous install, and use a fork-owned
    endpoint, never `releases.warp.dev`. Its design is a separate spec (recommend starting after
-   signing works; owner to confirm).
+   signing works; owner accepted).
 5. **Harness binaries.** Discover installed agents only. No code path downloads or executes an agent
    binary the user didn't install. A future bundled agent ships with a published hash, license and
    provenance.
@@ -117,7 +117,7 @@ Apple, an external export: owner approval is required.
   `specs/SYNTH-TERM-ROADMAP/` when approved).
 - FND-02 (updates off), REL-01 (license inventory feeds the SBOM).
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Azure Artifact Signing (recommended in the plan) versus an OV certificate on a hardware token.
 - macOS notarization: recommend after M3, because it needs an Apple Developer ID. Alternative: now.
 - SBOM format CycloneDX (recommended) or SPDX.

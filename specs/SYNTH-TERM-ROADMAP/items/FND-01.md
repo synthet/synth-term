@@ -94,7 +94,7 @@ Firebase API key that `WarpServerConfig::production()` contains.
 - `docs/reports/synth-term-ui-audit-2026-11-26.md`:
   user-visible residue, which goes to FND-03.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - New file `docs/architecture/acp-local-coupling.md`, or a section in `cloud-surface-audit.md`?
   Recommendation: a separate file, because it is agent-track input and changes with AGT-01/02.
 

@@ -102,7 +102,7 @@ Reason strings must not include URLs with tokens.
   have to wait for it.
 - `docs/architecture/cloud-surface-audit.md` (four gating mechanisms) gets a fifth row: the registry.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Land the registry before or after warp-qbc4j/warp-pito4? Recommendation: in parallel, then a
   follow-up PR re-points their helpers. Alternative: block them on FND-03.1, which delays M1 fixes.
 

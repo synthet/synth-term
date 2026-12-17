@@ -64,7 +64,7 @@ drive it over ACP.
 - **AGT-03/AC-2**: If `goose` is missing or older than the pinned minimum, then Synth Term shall show a setup message with the install link without downloading or running any binary.
 - **AGT-03/AC-3**: When the user sends a prompt in a Goose conversation, the conversation shall stream assistant text and tool-call progress as native blocks.
 - **AGT-03/AC-4**: When Goose requests permission for a file edit, Synth Term shall apply the user's allow or deny decision, leaving the file unchanged on deny.
-- **AGT-03/AC-5**: When the user cancels a running Goose turn, Synth Term shall send `session/cancel` and show the turn as cancelled within the configured cancel deadline (5 s proposed, owner to confirm).
+- **AGT-03/AC-5**: When the user cancels a running Goose turn, Synth Term shall send `session/cancel` and show the turn as cancelled within the configured cancel deadline (5 s proposed, owner accepted).
 - **AGT-03/AC-6**: When a Goose conversation is reopened after closing the pane or restarting Synth Term, Synth Term shall restore it by its native session id, or state that it started a new session when Goose cannot restore it.
 - **AGT-03/AC-7**: While Warp-owned domains are unreachable, the complete thin-slice flow (spec §7.1) shall succeed on Windows 11 and macOS with a loopback model.
 - **AGT-03/AC-8**: The Goose integration shall not send provider keys to any Warp endpoint or place them in command-line arguments.
@@ -90,8 +90,8 @@ Live Goose tests are opt-in (env-gated) and never run in CI with real keys.
 - UI-01 owns block rendering polish and the approval card.
 - Upstream fork survey (`docs/reports/fork-feature-candidates.md`) found no fork with a native Goose ACP client.
 
-## Open questions (owner to confirm)
-- Minimum supported Goose version (verify at pinned version; record once tested).
+## Decisions (recommended options accepted 2026-12-16)
+- **Still open:** minimum supported Goose version (verify at pinned version; record once tested).
 - Discover installed Goose only (recommended, spec §5.7) vs optional verified bundle later (REL-02).
 - Default Goose permission mode: "ask for everything" (recommended) vs Goose default.
 

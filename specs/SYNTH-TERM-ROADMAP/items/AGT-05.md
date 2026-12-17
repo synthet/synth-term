@@ -45,7 +45,7 @@ file writes land on disk without a review step.
    `MCPProvider::Claude`/`Codex`; Goose extensions, verify at pinned version), show those as read-only "agent-owned"
    and do not also pass the same server name through ACP. Deduplicate by server name + command/URL.
 3. **SEC-01 fix for legacy env vars**: stop writing new values to `mcp_environment_variables`; migrate existing rows
-   to secure storage on first launch, then clear the column (owner to confirm migration; PST-01 schema version).
+   to secure storage on first launch, then clear the column (owner accepted migration; PST-01 schema version).
 4. **Local context attachments**: a `LocalContextResolver` (`app/src/ai/local_agents/context.rs` (new)) that turns
    selected terminal blocks, files, directories (listing only), editor selection, diagnostics and `git diff` into
    ACP prompt content blocks, honouring `prompt_capabilities`. A preview chip lists every item and byte count before
@@ -89,7 +89,7 @@ Manual: Goose session with one stdio MCP server enabled and one disabled; inspec
 - SEC-01 owns trust model and secure storage backends; PST-01 owns the schema version used by the migration.
 - UI-01 renders approval and diff blocks; this item supplies the content and decisions.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Synth-owned profile file reusing `.warp/.mcp.json` (recommended) vs a new settings section.
 - Migrate legacy MCP env vars now (recommended, SEC-01) vs leave them until FND-04.
 

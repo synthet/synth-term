@@ -39,7 +39,7 @@ hidden or marked when an agent does not support them. The CLI-in-terminal path m
    `claude-agent-acp` at pinned version; spec §9 provider terms row).
 2. **Codex over ACP locally**: `LocalAgentId::CodexAcp` via `codex-acp` (recommended first). Set Codex's own
    approval policy to ask (verify config key at pinned version) so approvals reach the client. Codex app-server
-   is a follow-up spike only if `codex-acp` lacks needed features (owner to confirm).
+   is a follow-up spike only if `codex-acp` lacks needed features (owner accepted).
 3. **Capability negotiation**: a `LocalAgentCapabilities` struct (new, in `app/src/ai/local_agents/` (new)) filled from
    `InitializeResponse` + `NewSessionResponse` config options: resume/load, image/resource prompts, steering,
    model selection, modes, fs read/write. UI-01/UI-02 read it to hide or disable unsupported controls, with a
@@ -84,9 +84,9 @@ Regression: `cargo nextest run -p warp -E 'test(/agent_sdk::driver::harness::(ac
 - warp-i06tj (LOCAL-FIRST-CLEANUP T-7, capability-aware toolbar chips, done) uses the same "hide what is unsupported" rule for CLI-agent chips; reuse its helper pattern.
 - UI-01/UI-02 own the rendering and selector; this item provides capability data.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Codex via `codex-acp` first (recommended) vs app-server first.
-- Minimum adapter versions (verify at pinned versions).
+- **Still open:** minimum adapter versions (verify at pinned versions).
 
 ## References
 - Consolidated spec §5.2, §6.2 (Codex, Claude Code rows), §9 (provider terms).

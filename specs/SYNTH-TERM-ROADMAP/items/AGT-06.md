@@ -31,7 +31,7 @@ only ship once its capabilities are measured.
    - Gemini CLI: reuse `gemini --experimental-acp` and `prepare_gemini_environment_config` (verify flag name at pinned version).
    - OpenCode: ACP subcommand (verify `opencode acp` exists at pinned version).
    - Hermes Agent: only if it ships an ACP mode at the pinned version; otherwise it stays a PTY CLI agent.
-2. **Custom ACP agent** (recommended, owner to confirm): a user file in the Synth Term config dir using the
+2. **Custom ACP agent** (recommended, owner accepted): a user file in the Synth Term config dir using the
    existing manifest schema v1 shape (program resolved on PATH or absolute, args, optional auth check), loaded
    with the same strict `serde(deny_unknown_fields)` rules. Marked "unverified agent" in UI; same fail-closed
    approvals as built-ins. This covers "others" without per-agent code.
@@ -66,9 +66,9 @@ Custom agents run arbitrary local programs the user named; no download, no shell
 - AGT-04 provides the capability struct and gating; this item only adds entries and data.
 - The cloud `default_adapter` table stays upstream-owned; local entries live in the fork module to avoid sync conflicts.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Ship the custom-agent manifest (recommended) vs built-ins only.
-- Which of Gemini/OpenCode/Hermes first (recommend by probe results).
+- **Still open:** which of Gemini/OpenCode/Hermes first (recommend by probe results).
 
 ## References
 - Consolidated spec §5.2, §6.2 (OpenCode, Hermes rows).

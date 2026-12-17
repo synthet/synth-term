@@ -41,7 +41,7 @@ One coarse task in this repo plus server-repo work filed there:
    paths in the report marked historical. Env-var/product renames (`SYNTH_WARP_*` → Synth Term names) stay
    with the SYNTH-TERM rename epic.
 4. **Dependency note:** the backlog lists PST-04 (detached daemon) as a prerequisite; the shipped design shares
-   panes of the running app and does not need it. Recommend dropping that edge (owner to confirm); keep
+   panes of the running app and does not need it. Recommend dropping that edge (owner accepted); keep
    SEC-01.
 
 ## Scope / non-goals
@@ -74,9 +74,9 @@ One coarse task in this repo plus server-repo work filed there:
 - Server-repo work belongs in that repo's tracker; do not file it here.
 - Fork survey: omw Tailscale remote control — skip (`docs/reports/fork-feature-candidates.md`).
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Drop the PST-04 dependency (recommended).
-- Per-device tokens vs keep one shared token plus TLS-only (cheaper, weaker revocation).
+- **Still open:** per-device tokens vs keep one shared token plus TLS-only (cheaper, weaker revocation).
 
 ## References
 - Consolidated spec §5.7, §8 "Remote/daemon"; `specs/self-hosted-remote-control/PRODUCT.md`, `specs/self-hosted-remote-control/TECH.md`; `docs/guides/self-hosted-remote-control.md`; `docs/reports/remote-control-verification-2026-11-05.md`.

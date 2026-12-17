@@ -44,8 +44,8 @@ This item is a spike.
   6. Whether PST-05 (a remote host that stays up) already meets the user need.
 - **Decision output.** `docs/reports/pst-06-checkpoint-spike-<date>.md` (new) with a go/no-go per
   mechanism and, if go, a follow-up item with its own ACs. The default expectation is no-go, with
-  PST-05 recommended (owner to confirm).
-- **Timebox.** 3 working days (owner to confirm).
+  PST-05 recommended (owner accepted).
+- **Timebox.** 3 working days (owner accepted).
 
 ## Scope / non-goals
 - Research and a measured prototype outside the app tree only.
@@ -73,7 +73,7 @@ This item is a spike.
 - PST-04: local detach.
 - None in the trackers.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Whether to run the spike at all before PST-05 ships. Recommend not.
 
 ## References

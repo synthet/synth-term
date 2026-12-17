@@ -133,13 +133,13 @@ transcripts from the Warp server. Source spec §5.5 (level B) asks for the follo
 - Upstream: warpdotdev/warp PR #14956 and design #14960 (agent restoration);
   supersistence/warp-claude-resume (GitHub) and Herdr as references only.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - **Default policy:** recommend ask. Alternative: auto-resume pinned.
 - **Agents without a plugin:** recommend detecting Codex and Claude session ids from their own
   session stores at pinned versions only if hooks prove insufficient (verify at pinned version).
   Alternative: terminal only.
 - **Descriptor retention:** recommend following PST-01 generations, plus a 30-day archive in
-  PST-03 (owner to confirm).
+  PST-03 (owner accepted).
 
 ## References
 - Source spec §5.5 (level B, data model, resume policies, CLI adapter candidates).

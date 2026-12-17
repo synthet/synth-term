@@ -72,7 +72,7 @@ Licence collection is part of the evidence (item 4). No code executes from Goose
 - AGT-03 provides the baseline numbers; REL-01 provides licence tooling. AGT-09 covers non-Goose runtimes; share the report template.
 - SYNTH-TERM T-12 fork survey (man-brain) is prior evidence; cite, do not redo.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Whether to run this spike at all before M3 ships (recommendation: defer until AGT-03 is in users' hands).
 
 ## References

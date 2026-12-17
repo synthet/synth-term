@@ -47,12 +47,12 @@ binds a server conversation, and auto-approves permission requests for unattende
      user's login-shell PATH captured once at startup (the bridge used to provide this); refuse relative or
      missing programs with install guidance (reuse `DefaultAdapter::missing_reason` text style from `app/src/ai/agent_sdk/driver/harness/acp/manifest.rs`).
    - Spawn with `command::r#async::Command`, piped stdin/stdout/stderr, explicit cwd,
-     scoped env (allowlist + provider profile env from AI-01; never the full parent env, owner to confirm).
+     scoped env (allowlist + provider profile env from AI-01; never the full parent env, owner accepted).
    - Windows: `stay_in_parent_job()` so the agent dies with Synth Term unless detached (PST-04), then
      `ProcessTreeJob::assign(child.id())` while the `Child` handle is held; shutdown = `session/cancel` →
      close stdin → grace period → `ProcessTreeJob::terminate`. Unix: `new_with_process_group`, then
      SIGTERM → SIGKILL to that group only (reuse `proven_kill_pgid` style guards from `process_control.rs`).
-   - stderr → bounded ring buffer (e.g. last 256 KiB, owner to confirm) passed through SEC-01 redaction before logs.
+   - stderr → bounded ring buffer (e.g. last 256 KiB, owner accepted) passed through SEC-01 redaction before logs.
    - One agent per (pane, `LocalAgentId`) unless the user opens another; duplicate launch returns an error.
 3. **LocalAcpRunner** `app/src/ai/local_agents/acp_runner.rs` (new) implementing `LocalAgentBackend` (AGT-01):
    `AcpConnection::new(child_stdout, child_stdin, handler, executor)`, the same `initialize` request and v1
@@ -70,9 +70,9 @@ binds a server conversation, and auto-approves permission requests for unattende
      route writes outside policy-allowed paths through the broker.
    - Stale answers (permission id no longer pending, or session cancelled) are dropped and logged.
 5. **Bounded queues**: give `AcpConnection::new` a capacity parameter (default keeps upstream behaviour for the
-   cloud runner; local runner passes a bound, e.g. 1024, owner to confirm). Because `read_loop` already `await`s `notifications.send`, a bounded
+   cloud runner; local runner passes a bound, e.g. 1024, owner accepted). Because `read_loop` already `await`s `notifications.send`, a bounded
    channel makes it stop reading stdout (backpressure) instead of dropping messages. Add a maximum line length
-   (e.g. 8 MiB, owner to confirm) and turn skipped non-JSON lines into a counted protocol-error event; close
+   (e.g. 8 MiB, owner accepted) and turn skipped non-JSON lines into a counted protocol-error event; close
    the connection after N consecutive bad frames.
 6. Child exit or EOF mid-turn → `LocalAgentState::Failed`/`Interrupted`, the open stream is finished with an
    error block, and the terminal pane keeps running.
@@ -91,9 +91,9 @@ binds a server conversation, and auto-approves permission requests for unattende
 - **AGT-02/AC-5**: The local runner shall never select an `AllowAlways` option unless the user chose it for that request.
 - **AGT-02/AC-6**: If `fs/read_text_file` or `fs/write_text_file` targets a path outside the trusted workspace root, then the runner shall reject it unless the user approves it.
 - **AGT-02/AC-7**: While the notification queue is full, the connection shall pause reading agent output without dropping or reordering notifications.
-- **AGT-02/AC-8**: When the agent process exits during a turn, the runner shall mark the session failed or interrupted within the configured deadline (2 s proposed, owner to confirm) while the terminal pane keeps accepting input.
+- **AGT-02/AC-8**: When the agent process exits during a turn, the runner shall mark the session failed or interrupted within the configured deadline (2 s proposed, owner accepted) while the terminal pane keeps accepting input.
 - **AGT-02/AC-9**: When the user stops a local agent, the supervisor shall terminate the agent and every descendant it started, and no process outside that tree.
-- **AGT-02/AC-10**: When Synth Term exits normally, or (Windows only) is killed, no non-detached local agent process shall remain running. (Windows: parent job object via `stay_in_parent_job` plus `ProcessTreeJob`; Unix: stdin EOF plus process-group signal on normal exit. Unix parent-death cleanup on SIGKILL has no helper in `crates/command` today (`kill_on_parent_process_close` in `crates/command/src/blocking.rs` is Windows-only); Linux `PR_SET_PDEATHSIG` via `pre_exec` is an option, macOS has none, owner to confirm.)
+- **AGT-02/AC-10**: When Synth Term exits normally, or (Windows only) is killed, no non-detached local agent process shall remain running. (Windows: parent job object via `stay_in_parent_job` plus `ProcessTreeJob`; Unix: stdin EOF plus process-group signal on normal exit. Unix parent-death cleanup on SIGKILL has no helper in `crates/command` today (`kill_on_parent_process_close` in `crates/command/src/blocking.rs` is Windows-only); Linux `PR_SET_PDEATHSIG` via `pre_exec` is an option, macOS has none, owner accepted.)
 - **AGT-02/AC-11**: When a second start is requested for the same pane and agent while one is running, the supervisor shall reject it.
 - **AGT-02/AC-12**: The local runner shall not call any `HarnessSupportClient` or `ServerApi` method (mock asserts zero calls).
 - **AGT-02/AC-13**: If the agent writes a line longer than the configured maximum or more than N consecutive non-JSON lines, then the connection shall close with a protocol-error status instead of buffering without limit.
@@ -119,7 +119,7 @@ Contract cases (spec §8 "ACP contract"): handshake, version mismatch, interleav
 - TRM-01 and warp-k7h9k (test suite kills shells) touch Windows job objects; reuse `ProcessTreeJob`, do not add a second wrapper.
 - FND-01 should reference the upstream ACP gap found here instead of re-listing it.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Agent dies with Synth Term (`stay_in_parent_job`, recommended) vs survives until PST-04 daemon exists.
 - Env policy: allowlist (recommended) vs inherit-minus-denylist.
 - Queue bound and stderr buffer size.

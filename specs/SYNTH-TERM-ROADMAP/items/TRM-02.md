@@ -42,7 +42,7 @@ never rewrite the config without confirmation.
    - It extracts `Host` patterns that have no wildcard, `HostName`, `User`, `Port` and
      `ProxyJump`, for display only.
    - Either evaluate an existing parser crate under `cargo deny`, or write a minimal tokenizer
-     (owner to confirm).
+     (owner accepted).
    - The parser never writes. Connecting always runs the system `ssh <alias>`, so OpenSSH applies
      the real config.
 2. **Host manager model and UI.** `SshHostsModel`:
@@ -59,7 +59,7 @@ never rewrite the config without confirmation.
    - Delegate to OpenSSH and ssh-agent (Windows OpenSSH agent service, macOS Keychain-backed agent,
      Linux agent). Synth Term stores no private keys and no passphrases.
    - Optional "remember passphrase" goes only through the agent (`ssh-add`), never Synth storage
-     (owner to confirm).
+     (owner accepted).
    - Host-key prompts appear in the terminal from OpenSSH itself. Synth Term never adds
      `StrictHostKeyChecking=no` or `UserKnownHostsFile=/dev/null`.
 5. **Reconnect.** For tmux profiles, a "Reconnect" action on a dropped pane re-runs the profile
@@ -118,7 +118,7 @@ never rewrite the config without confirmation.
   (`docs/reports/synth-term-ui-audit-2026-11-26.md`);
   wording belongs to SYNTH-TERM T-9.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - **Parser:** recommend a minimal fork-owned parser. Alternative: a crate, if one passes deny and
   supports `Include`.
 - **Panel placement:** recommend the left panel plus the palette. Alternative: palette only.

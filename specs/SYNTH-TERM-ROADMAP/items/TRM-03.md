@@ -50,7 +50,7 @@ claims of native support".
      the agent name, its last status, the time last seen and the session id (short), followed by
      the PST-02 resume prompt.
    - To keep output from a running agent, periodically checkpoint the scrollback of the active
-     long-running block. Recommend every 60 s and on `is_session_ending()` (owner to confirm;
+     long-running block. Recommend every 60 s and on `is_session_ending()` (owner accepted;
      check the size cost against the 100-block cap).
    - Recovered output is marked "partial, captured before restart".
 4. **Notification parity.**
@@ -63,7 +63,7 @@ claims of native support".
   and the generic notification fallback.
 - Not in scope:
   - Writing new plugins for Goose or others (AGT-04/06 native paths).
-  - Gemini enablement in OSS (owner to confirm).
+  - Gemini enablement in OSS (owner accepted).
   - Renaming user-visible strings, which is SYNTH-TERM T-9.
 
 ## Acceptance criteria
@@ -103,7 +103,7 @@ claims of native support".
 - PST-02: descriptors and the resume prompt.
 - AGT-04: native Codex and Claude adapters will supersede the plugin path for those agents.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - **Checkpoint interval:** recommend 60 s plus at shutdown. Alternative: only at shutdown.
 - **Gemini plugin in OSS:** recommend leaving it off until it is verified.
 

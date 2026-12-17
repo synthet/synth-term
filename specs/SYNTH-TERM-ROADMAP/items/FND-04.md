@@ -32,7 +32,7 @@ confirm)
 | Missing | (unknown) The binary-size and compile-time share of the cloud crates, and how many fork files a feature split would touch | — |
 
 ## Proposed change
-Reframed as a spike on Cargo-feature and dependency trimming (owner to confirm).
+Reframed as a spike on Cargo-feature and dependency trimming (owner accepted).
 
 **Question:** which cloud-only dependencies can be made optional and turned off in OSS by changing
 only `Cargo.toml` files and fork-owned modules, with zero or near-zero edits to upstream-owned
@@ -84,7 +84,7 @@ sync (`script/check_license_config_sync`).
 - SYNTH-TERM T-1 (fork feature registry): every feature split must be registered there.
 - REL-01 license and advisory gate.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Accept the reframing (Cargo features only, no deletion). Recommendation: yes. Alternative: drop
   FND-04 entirely.
 

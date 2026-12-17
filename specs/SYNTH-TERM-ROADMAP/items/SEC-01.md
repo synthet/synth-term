@@ -45,7 +45,7 @@ SEC-01 owns the **policy and storage layers**. The approval *prompt UI* belongs 
 consumes the `Ask` decision defined here. No SEC-01 task depends on AGT or UI tasks.
 
 1. **Secret store hardening.**
-   - Linux: replace the constant fallback key. Recommendation (owner to confirm): with no Secret
+   - Linux: replace the constant fallback key. Recommendation (owner accepted): with no Secret
      Service, refuse to persist and report `Unavailable` until the user explicitly opts into an
      owner-only (0600) file fallback, labelled "not encrypted at rest". Alternative: a random
      per-install key in a 0600 file, which is equally readable by the user and adds no real
@@ -146,7 +146,7 @@ sentinel test must use a fake key. No license impact.
 - warp-qbc4j: sharing gating (a separate trust concern, not duplicated).
 - `specs/cloud-mode-auth-secrets/`: upstream secret handling for cloud mode, reference only.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Linux fallback: refuse plus opt-in plaintext (recommended), or a per-install key file.
 - Trust default for the home directory and `C:\Projects\*`: recommendation Untrusted, with a
   one-click "trust this folder".

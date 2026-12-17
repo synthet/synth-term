@@ -70,9 +70,9 @@ Spike, then one coarse PR.
 - SYNTH-TERM rename epic owns scheme/identifier changes in `docs/zed-warp/*` (`synthterm://`).
 - `synthet/zed` tracker has its own tickets; file the Synth Code side there.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Level 2 vs Phase A only (recommendation: Phase A first; Level 2 only if Synth Term stays an agent host).
-- Turn on `warp_control_cli` in OSS default features (needed for Level 2).
+- **Still open:** turn on `warp_control_cli` in OSS default features (needed for Level 2).
 
 ## References
 - Consolidated spec §5.7, §4 diagram; `docs/zed-warp/*`.

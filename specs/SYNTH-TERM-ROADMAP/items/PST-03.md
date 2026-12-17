@@ -36,7 +36,7 @@ project-tabs-layout branch).
 1. **Archive on close.**
    - On `DetachType::Closed`, move the pane's blocks and its PST-02 descriptor to the archive,
      instead of deleting them, when the setting "Keep closed sessions in archive" is on (recommend
-     on, 30 days or 50 panes, owner to confirm).
+     on, 30 days or 50 panes, owner accepted).
    - Implementation: an `archived_at` column on `terminal_panes`, and an `archived_panes` table
      (pane uuid, title, cwd, project path, closed_at, pinned). Blocks keep their `pane_leaf_uuid`.
    - Cmd-K clearing still deletes, because it is an explicit erase.
@@ -55,7 +55,7 @@ project-tabs-layout branch).
 5. **Export/import.**
    - Export writes a versioned bundle: the launch-config YAML, block history as JSON with
      stylized output decoded to text, and descriptors without paths outside the project
-     (owner to confirm).
+     (owner accepted).
    - Import is additive and never overwrites the current session.
 
 ## Scope / non-goals
@@ -104,7 +104,7 @@ project-tabs-layout branch).
 - Zap fork: CLI and subagent history fixes, reference only
   (`docs/reports/fork-feature-candidates.md`).
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - **Archive default:** recommend on, 30 days or 50 panes. Alternative: off by default.
 - **Full-text search of output:** recommend commands only first, with FTS5 later.
 - **Export format:** recommend a directory or zip of YAML and JSON. Alternative: a single SQLite

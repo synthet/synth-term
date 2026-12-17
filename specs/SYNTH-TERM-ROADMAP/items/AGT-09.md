@@ -67,7 +67,7 @@ loopback model endpoint.
 ## Overlaps and existing work
 - AGT-06 custom-agent manifest is the integration path for any "adopt" verdict. AGT-08 owns library embedding (Rig).
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Whether to evaluate all four or only the ACP-capable ones (recommendation: screen all on items 1-3, deep-check only ACP-capable).
 
 ## References

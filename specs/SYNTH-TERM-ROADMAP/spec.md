@@ -100,12 +100,12 @@ It doesn't need a new protocol stack.
 
 | Decision | Direction | Grounding at 0e6fd3ac |
 |---|---|---|
-| Agent integration | ACP-first, local managed subprocess | Reuse `harness/acp/*`. Add a local runner that spawns the child through `crates/command` (job object on Windows) instead of the PTY bridge, behind a new flag outside `CLOUD_AGENT_FEATURES` (owner to confirm the name; working name `NativeLocalAgents`) |
+| Agent integration | ACP-first, local managed subprocess | Reuse `harness/acp/*`. Add a local runner that spawns the child through `crates/command` (job object on Windows) instead of the PTY bridge, behind a new flag outside `CLOUD_AGENT_FEATURES` (owner accepted the name; working name `NativeLocalAgents`) |
 | First native harness | Goose | New `default_adapter()` arm and launch spec for `goose acp`; verify the command and protocol version at the pinned Goose release |
 | Other coding agents | Codex and Claude Code, then OpenCode | The ACP adapters (codex-acp, claude-agent-acp) are already in `manifest.rs`; the PTY harnesses stay |
 | Provider ownership | The native agent owns inference; a small separate interface for command AI | Provider profiles reuse `ApiKeyManager` secure storage. Cloud endpoints keep `validate_custom_endpoint_url`; loopback and LAN endpoints get a separate validator (AI-02). Profiles go to the runtime as config/env, in a private per-run dir like `app/src/ai/agent_sdk/driver/harness/pi.rs`. No Warp relay |
 | Cloud policy | Independent by default; strict offline mode available | Build on the existing guards and add an allowlist service policy (FND-02) |
-| Persistence | Local snapshots plus agent-native session IDs | Extend the existing SQLite (`app/src/persistence/sqlite.rs`) with versioned last-known-good generations and a resume-descriptor table; no second DB (owner to confirm) |
+| Persistence | Local snapshots plus agent-native session IDs | Extend the existing SQLite (`app/src/persistence/sqlite.rs`) with versioned last-known-good generations and a resume-descriptor table; no second DB (owner accepted) |
 | Fork strategy | Current upstream plus selective patches | Merge-based sync with unwire-don't-delete; fork registry and guards land through SYNTH-TERM T-1..T-4 |
 | Distribution | Native builds, Synth branding, upstream attribution | Identity per the rename decision: `synth-term`, `sterm`, `synthterm://`, `io.github.synthet.term`, a one-time copy of the Synth Warp data (SYNTH-TERM T-5..T-7) |
 
@@ -271,9 +271,9 @@ Each item file carries its own ACs (`<ID>/AC-n`). These are the cross-cutting ga
 Cross-platform support isn't claimed from a CI compile. Each release lists the OS versions it was
 tested on, the agents and capabilities it supports, the sandbox limits and known regressions.
 
-## 9. Decisions (owner to confirm)
+## 9. Decisions (accepted by the owner on 2026-12-16)
 
-Each open decision from the source §9 is resolved here as a recommendation.
+Each open decision from the source §9 is resolved by its recommendation.
 
 | Open decision | Recommendation | Alternative |
 |---|---|---|
@@ -290,7 +290,7 @@ Each open decision from the source §9 is resolved here as a recommendation.
 | New feature-flag name | `NativeLocalAgents`, local-only, not in `CLOUD_AGENT_FEATURES` | Lift `AcpHarness` out of the cloud list (also enables cloud code paths) |
 | Default resume policy | Ask before resuming agents | Resume pinned agents automatically |
 
-Items that had no single recommendation, chosen by the agent on 2026-12-16 (owner to confirm):
+Items that had no single recommendation, proposed by the agent and accepted by the owner on 2026-12-16:
 
 | Open decision | Working choice | Why |
 |---|---|---|
@@ -301,6 +301,10 @@ Items that had no single recommendation, chosen by the agent on 2026-12-16 (owne
 | `build_inno_sign_tool_command.ps1` (REL-02) | Delete once `sign.ps1` replaces it | Nothing calls it |
 | Subagent concurrency cap (AGT-07) | 2, for the spike | Bounded until there is usage evidence |
 | Unlicensed git crates (REL-01) | Decide each after the license inventory | No per-crate facts yet |
+
+Still open, because no recommendation exists yet: minimum Goose and adapter versions (AGT-03, AGT-04), which
+built-in agent comes first after Goose (AGT-06), `warp_control_cli` in OSS (INT-01), per-device tokens on the
+self-hosted server (INT-02), and each unlicensed crate (REL-01).
 
 ## 10. Risks
 

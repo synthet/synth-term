@@ -54,7 +54,7 @@ snapshot.
    - `save_app_state` inserts a new generation only when the **layout signature** changes
      (windows, tabs, pane tree, cwd). Saves that change only bounds, focus or panel widths update
      the newest generation in place, so focus and resize saves cannot evict history.
-   - Prune to the last N layout generations (recommend N = 5, owner to confirm). Protected
+   - Prune to the last N layout generations (recommend N = 5, owner accepted). Protected
      generations (steps 3 and 4) are never pruned. Block rows stay keyed by pane uuid and are not
      copied.
 3. **Launch anchor and last-known-good restore.**
@@ -83,7 +83,7 @@ snapshot.
 6. **Pre-migration backup and integrity check.** Before `run_pending_migrations` changes the
    schema version, use SQLite's online backup to write `<db>.pre-migration-<version>`. Run
    `PRAGMA quick_check` at startup. On failure, restore from the newest backup or open a new
-   database, and keep the broken file. Keep the last 2 backups (owner to confirm).
+   database, and keep the broken file. Keep the last 2 backups (owner accepted).
 7. **Windows session-end message (follow-up).** `WM_QUERYENDSESSION` through a window subclass
    or a patch to the winit fork. Split it out if the reboot test in step 1 shows that
    `SM_SHUTTINGDOWN` is enough.
@@ -91,7 +91,7 @@ snapshot.
 Changes go in fork-owned functions inside `app/src/persistence/sqlite.rs` and a new
 `app/src/persistence/generations.rs` (new). Register them in the fork feature registry
 (SYNTH-TERM T-1). Feature flag: none, because this is a correctness fix, but keep a setting-free
-kill switch constant for one release (owner to confirm).
+kill switch constant for one release (owner accepted).
 
 ## Scope / non-goals
 - In scope: level A (layout, cwd, environment profile, scrollback through the existing `blocks`
@@ -100,7 +100,7 @@ kill switch constant for one release (owner to confirm).
   - Agent resume (PST-02).
   - Archive and export (PST-03).
   - Process survival across reboot (PST-04 and PST-06).
-- No second database file (spec.md §9, owner to confirm).
+- No second database file (spec.md §9, owner accepted).
 - No change to the TUI scope (`PersistenceScope::Tui`) beyond what shared code gives it for free.
 
 ## Acceptance criteria
@@ -139,7 +139,7 @@ kill switch constant for one release (owner to confirm).
 - Snapshots hold cwd, shell launch data and tab titles, but no credentials. Keep it that way. The
   backup files sit next to the database and inherit its directory ACLs.
 - Use `ensure_owner_only_dir`/`ensure_owner_only_file` (as `PersistenceScope::RemoteServerDaemon`
-  does) only if the owner wants backups locked down further (owner to confirm).
+  does) only if the owner wants backups locked down further (owner accepted).
 - License: fork-owned code under the repository's AGPL terms. No new dependencies; SQLite online
   backup is already available through `diesel`/`libsqlite3-sys` (verify at pinned version).
 
@@ -152,7 +152,7 @@ kill switch constant for one release (owner to confirm).
 - Upstream: warpdotdev/warp#15269 and #16199 (shutdown reports). PR #15990 was closed unmerged; it
   is the pattern behind `warp-mj4v3`.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - **Generations kept:** recommend N = 5 layout generations plus protected ones. Alternative:
   time-based, keeping one per hour for 24 h.
 - **Burst window:** recommend 2+ shell-exit removals within 10 s. Alternative: any shell-exit

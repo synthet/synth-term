@@ -46,8 +46,8 @@ security-review rule for upstream syncs.
    `script/presubmit` only. Advisories need a network fetch of the advisory DB, and SYNTH-TERM T-2
    defines `script/fork-check` as network-free and zephyr-owned, so it is not added there. The
    SYNTH-TERM non-goal "no new GitHub workflows" means CI at most *calls* the same command in the
-   existing `general-lint` job (owner to confirm). Narrow `[sources] allow-org` to the explicit warpdotdev repos the lockfile
-   uses (owner to confirm). Add `docs/reports/license-inventory-<date>.md` with:
+   existing `general-lint` job (owner accepted). Narrow `[sources] allow-org` to the explicit warpdotdev repos the lockfile
+   uses (owner accepted). Add `docs/reports/license-inventory-<date>.md` with:
    - the AGPL-3.0-only app versus the MIT `crates/warpui` / `crates/warpui_core`;
    - the six unlicensed git crates and their redistribution status (owner to confirm per crate);
    - bundled binaries under `app/assets/windows/x64` and `arm64`: `conpty.dll` and `OpenConsole.exe` (`LICENSE-WINDOWS-TERMINAL`), `dxcompiler.dll` and `dxil.dll` (`LICENSE-DXC`), and the VC++ runtime DLLs.
@@ -62,7 +62,7 @@ security-review rule for upstream syncs.
    `docs/architecture/synth-fork.md`:
    - Every cherry-picked or imported patch records source repo, commit, rationale, license and
      regression test in a provenance table, `fork/patches.toml` next to the T-1 registry
-     (owner to confirm).
+     (owner accepted).
    - Use rerere per invocation (`git -c rerere.enabled=true merge FETCH_HEAD`) or the owner's global
      config. Never write `.git/config`.
    - No `merge=ours` for whole directories.
@@ -83,7 +83,7 @@ security-review rule for upstream syncs.
 - **REL-01/AC-3**: The license inventory shall list the license of each first-party component, the
   redistribution status of each unlicensed git dependency, and each bundled third-party binary.
 - **REL-01/AC-4**: `deny.toml` `[sources]` shall allow only the git repositories the lockfile uses
-  (owner to confirm).
+  (owner accepted).
 - **REL-01/AC-5**: The test baseline report shall record, per OS, the commit, nextest totals, accepted
   failures and the tested OS version and architecture.
 - **REL-01/AC-6**: A release shall claim support only for an OS with a baseline entry newer than the
@@ -114,7 +114,7 @@ binary release.
 - warp-94u9h (TUI flaky test) and warp-k7h9k (test suite kills shells in a running app) are
   baseline-report inputs.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Add the deny/presubmit call to the existing CI job (recommended), or keep it local-only per the
   SYNTH-TERM non-goal.
 - Where the provenance table lives: `fork/patches.toml` (recommended) or a section in

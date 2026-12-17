@@ -44,7 +44,7 @@ root on every release build.
    `should_block_hosted_warp_request` asserts.
 2. **Stop the update poll.** Remove `FeatureFlag::Autoupdate` from the OSS flag set. Add it to the
    `Channel::Oss` branch of `filter_unsupported_features_for`. Don't edit `RELEASE_FLAGS`, so the
-   upstream line stays byte-identical. Also, or instead (owner to confirm), make `start_polling`
+   upstream line stays byte-identical. Also, or instead (owner accepted), make `start_polling`
    require `ChannelState::show_autoupdate_menu_items()` or `autoupdate_config`. Add a
    `state_tests.rs` case.
 3. **Gate WebSockets on policy.** `Listener::start_listener` (`app/src/server/cloud_objects/listener.rs`) and every `ws_server_url()` /
@@ -116,7 +116,7 @@ FND-01. Don't claim an air gap.
 - AI-02 uses `EndpointPolicy` for its loopback/LAN UX; SEC-01 owns the credential side of redirects.
 - `docs/planning/conversation-backlog.md` item #10 (quiet leftover GraphQL to `192.0.2.0:9`).
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Autoupdate: strip the flag in the OSS filter (recommended; one-line fork change), or gate
   `start_polling` on `autoupdate_config` (more general, touches upstream code).
 - Default mode Independent (recommended), with Offline as a setting.

@@ -41,11 +41,11 @@ way to start a native agent conversation without that driver.
    `crates/warp_features/src/lib.rs`, enabled in `app/src/features.rs` `enabled_features` for dogfood/OSS
    builds, and **not** listed in `CLOUD_AGENT_FEATURES`. Add a `crates/warp_core/src/channel/state_tests.rs`
    case asserting it survives `filter_unsupported_features` on `Channel::Oss` while `AcpHarness` stays removed.
-2. **Fork-owned module** `app/src/ai/local_agents/` (new; name owner to confirm) holding:
+2. **Fork-owned module** `app/src/ai/local_agents/` (new; name owner accepted) holding:
    - `LocalAgentId` (new): fork-owned agent identity (`Goose`, `ClaudeAcp`, `CodexAcp`, `GeminiAcp`, `Custom(name)`),
      mapped to a `CLIAgent` for icons/colours (`app/src/terminal/cli_agent.rs`). Recommended over adding
      `Harness::Goose` because `Harness` is serialized to the server (`#[serde(other)] Unknown`) and matched
-     exhaustively (69 `Harness::Unknown` occurrences in 37 files), which would cost a conflict on every upstream sync (owner to confirm).
+     exhaustively (69 `Harness::Unknown` occurrences in 37 files), which would cost a conflict on every upstream sync (owner accepted).
    - `LocalAgentBackend` trait (new), the spec §5.2 shape minus server types: `capabilities`, `initialize`,
      `new_session`, `load_session`, `prompt`, `cancel`, `respond_permission`, `shutdown`. Arguments are
      plain local types (cwd, MCP list, model config); no `ServerApi`, `AmbientAgentTaskId`, `AgentDriver`.
@@ -99,7 +99,7 @@ No new dependencies. Event envelope must not carry raw agent stderr or env (reda
 - PST-02 consumes `capture_snapshot` and session ids; UI-01 renders the events.
 - warp-pito4 (LOCAL-FIRST-CLEANUP T-5) gates built-in agent surfaces on a backend; native local agents count as a backend for the pages they use (coordinate the predicate).
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Fork-owned `LocalAgentId` (recommended) vs a new `Harness::Goose` variant (fewer types, but touches 37 files plus the server enum).
 - Module name `app/src/ai/local_agents/` (new) vs extending `app/src/ai/agent_sdk/`.
 - Keep MAA `ClientAction` as the render vocabulary (recommended; reuses blocklist rendering) vs a fork event type with a converter.

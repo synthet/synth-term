@@ -38,7 +38,7 @@ This is a design gate followed by a feature-flagged prototype. Nothing ships by 
      client.
    - **IPC:** a Windows named pipe with a DACL for the current user SID; on Unix, a socket with
      `0o600` in an owner-only dir. Reuse `local_control` envelopes, `PROTOCOL_VERSION` and
-     scoped credentials rather than inventing a protocol (owner to confirm).
+     scoped credentials rather than inventing a protocol (owner accepted).
    - **Lifecycle:**
      - Start on demand when the user marks a pane or tab "Keep running after close".
      - The daemon exits when it holds no detached sessions.
@@ -102,7 +102,7 @@ This is a design gate followed by a feature-flagged prototype. Nothing ships by 
 - `specs/self-hosted-remote-control`: separate scope; sessions there are not persisted.
 - Herdr: the background runtime concept, reference only.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - **Whether to build it at all:** recommend deferring until there is usage evidence (source §9).
 - **IPC:** recommend reusing the `local_control` protocol. Alternative: a dedicated protobuf like
   `crates/remote_server/proto`.

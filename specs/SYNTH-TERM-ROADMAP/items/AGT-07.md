@@ -38,7 +38,7 @@ Spike first, then one prototype PR; no commitment to the full design until the s
 2. **Prototype**: a `LocalTaskQueue` (`app/src/ai/local_agents/tasks.rs` (new)) with states queued → running →
    done/failed/cancelled; "Run as subagent" spawns a hidden-pane `LocalAcpRunner` (AGT-02) per task, inheriting the
    parent's trust scope and MCP profile (AGT-05) but **never** broader permissions; results posted back to the parent
-   conversation as a summary block. Concurrency cap: 2 for the spike (owner to confirm).
+   conversation as a summary block. Concurrency cap: 2 for the spike (owner accepted).
 3. **Bridge** (optional, off by default): a narrow export/import of queue items as JSON (task id, prompt, cwd, status,
    result summary) so external tools (agent-flow, Synth Code via INT-01) can read or enqueue work. No network listener
    in this item.
@@ -70,7 +70,7 @@ untrusted input (validate schema, cap size).
 - agent-flow (external tracker) is a possible bridge client; no dependency on it.
 - PST-02 provides descriptors so subagent sessions can be resumed.
 
-## Open questions (owner to confirm)
+## Decisions (recommended options accepted 2026-12-16)
 - Is this needed before M4 usage evidence exists (spec §7 M4: "select features based on usage")? Recommendation: spike only until then.
 - Queue in existing SQLite (recommended) vs a separate file.
 
