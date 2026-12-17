@@ -21,6 +21,18 @@ pub enum InitializationError {
     UnsupportedPlatform,
 }
 
+impl ClientError {
+    /// Returns true if connecting failed because no server is listening at the address yet
+    /// (e.g. the named pipe or socket does not exist).
+    pub fn is_server_not_found(&self) -> bool {
+        matches!(
+            self,
+            ClientError::Initialization(InitializationError::Io(err))
+                if err.kind() == std::io::ErrorKind::NotFound
+        )
+    }
+}
+
 #[derive(thiserror::Error, Debug)]
 pub enum ClientError {
     #[error("Failed to initialize client: {0:?}")]
@@ -290,3 +302,7 @@ impl Client {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "client_tests.rs"]
+mod tests;
