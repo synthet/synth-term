@@ -35,6 +35,9 @@ Elaborated from `synth-term-consolidated-spec-2026-11-26.md` against `master` at
 | Fork feature survey (T-12) | `docs/reports/fork-feature-candidates.md` | AI-03/04, TRM-02, UI-05 |
 | Self-hosted remote control | `specs/self-hosted-remote-control/`, `docs/guides/self-hosted-remote-control.md` | INT-02 |
 
+Since the baseline, `warp-zh416`, `warp-i06tj`, `warp-fomua` and `warp-9wwt2` are done (PRs #27 to #30). The code for
+`warp-w211k` is merged too (PR #20), but its ticket is still open.
+
 ## Conventions
 
 - Paths are relative to the repo root. `<branch>:<path>` cites a file that exists only on that branch.

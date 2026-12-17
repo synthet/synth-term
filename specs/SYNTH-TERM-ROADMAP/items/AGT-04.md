@@ -81,7 +81,7 @@ Regression: `cargo nextest run -p warp -E 'test(/agent_sdk::driver::harness::(ac
 ## Overlaps and existing work
 - AGT-02.1 (upstream ACP sync) delivers #16905; this item depends on it.
 - warp-w211k (Claude update-plugin chip on PowerShell hooks) concerns the PTY plugin path, not this one.
-- warp-i06tj (LOCAL-FIRST-CLEANUP T-7, capability-aware toolbar chips) uses the same "hide what is unsupported" rule for CLI-agent chips; reuse its helper pattern.
+- warp-i06tj (LOCAL-FIRST-CLEANUP T-7, capability-aware toolbar chips, done) uses the same "hide what is unsupported" rule for CLI-agent chips; reuse its helper pattern.
 - UI-01/UI-02 own the rendering and selector; this item provides capability data.
 
 ## Open questions (owner to confirm)
