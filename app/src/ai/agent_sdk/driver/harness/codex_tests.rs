@@ -10,6 +10,7 @@ use uuid::Uuid;
 use super::super::codex_transcript::CodexTranscriptEnvelope;
 use super::*;
 use crate::ai::agent::api::ServerConversationToken;
+use crate::ai::agent_sdk::test_support::EnvVarGuard;
 use crate::server::server_api::harness_support::MockHarnessSupportClient;
 
 #[test]
@@ -264,7 +265,11 @@ fn prepare_codex_config_toml_writes_fresh_config() {
 }
 
 #[test]
+#[serial_test::serial]
 fn prepare_codex_config_toml_preserves_unrelated_keys() {
+    // Synth Warp is local-first: managed keys are only removed on the warp-server path.
+    let _self_hosted =
+        crate::server::server_api::local_harness_support::SelfHostedServerRootForTest::new();
     let tmp = TempDir::new().unwrap();
     let config_path = tmp.path().join("config.toml");
     let working_dir = tmp.path().join("workspace");
@@ -628,8 +633,63 @@ fn prepare_codex_config_toml_writes_model_reasoning_effort_when_specified() {
     assert_eq!(cfg["model_reasoning_effort"].as_str(), Some("medium"));
 }
 
+/// Synth Warp is local-first: without a Warp server, config.toml is the user's own.
 #[test]
+#[serial_test::serial]
+fn local_only_codex_config_keeps_user_model_and_effort() {
+    assert!(!ChannelState::warp_cloud_enabled());
+    let tmp = TempDir::new().unwrap();
+    let config_path = tmp.path().join("config.toml");
+    let working_dir = tmp.path().join("workspace");
+    fs::create_dir_all(&working_dir).unwrap();
+    fs::write(
+        &config_path,
+        "model = \"gpt-5\"\nmodel_reasoning_effort = \"high\"\n",
+    )
+    .unwrap();
+
+    prepare_codex_config_toml(&config_path, &working_dir, &HashMap::new(), None, None).unwrap();
+
+    let cfg = read_codex_config(&config_path);
+    assert_eq!(cfg["model"].as_str(), Some("gpt-5"));
+    assert_eq!(cfg["model_reasoning_effort"].as_str(), Some("high"));
+}
+
+/// Synth Warp is local-first: without a Warp server, auth.json is the user's own login.
+#[test]
+#[serial_test::serial]
+fn local_only_codex_keeps_existing_auth_json() {
+    assert!(!ChannelState::warp_cloud_enabled());
+    let tmp = TempDir::new().unwrap();
+    let working_dir = tmp.path().join("workspace");
+    fs::create_dir_all(&working_dir).unwrap();
+    let auth_path = tmp.path().join(CODEX_AUTH_FILE_NAME);
+    let login = r#"{"tokens":{"access_token":"user-login"}}"#;
+    fs::write(&auth_path, login).unwrap();
+    let _codex_home = EnvVarGuard::set(CODEX_HOME_ENV, tmp.path());
+
+    prepare_codex_environment_config(
+        &working_dir,
+        None,
+        &HashMap::from([(
+            OsString::from(OPENAI_API_KEY_ENV),
+            OsString::from("sk-from-env"),
+        )]),
+        &HashMap::new(),
+        &HashMap::new(),
+        None,
+    )
+    .unwrap();
+
+    assert_eq!(fs::read_to_string(&auth_path).unwrap(), login);
+}
+
+#[test]
+#[serial_test::serial]
 fn prepare_codex_config_toml_removes_stale_model_reasoning_effort_when_none() {
+    // Synth Warp is local-first: managed keys are only removed on the warp-server path.
+    let _self_hosted =
+        crate::server::server_api::local_harness_support::SelfHostedServerRootForTest::new();
     let tmp = TempDir::new().unwrap();
     let config_path = tmp.path().join("config.toml");
     let working_dir = tmp.path().join("workspace");

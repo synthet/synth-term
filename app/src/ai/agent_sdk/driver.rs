@@ -3022,6 +3022,17 @@ impl AgentDriver {
             return Ok(exit_rx);
         }
 
+        // Reject a shell that cannot run the launch command before anything is installed or
+        // written to the harness's config.
+        let shell_type = foreground
+            .spawn(|me, ctx| {
+                me.terminal_driver
+                    .as_ref(ctx)
+                    .active_session_shell_type(ctx)
+            })
+            .await?;
+        harness::validate_harness_shell(harness.harness(), shell_type)?;
+
         // Subscribe to CLI agent session events so we can update the task
         // state as the harness emits stop/blocked notifications.
         foreground

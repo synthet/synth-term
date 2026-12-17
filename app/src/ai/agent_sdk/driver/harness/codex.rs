@@ -13,6 +13,7 @@ use serde_json::{Map, Value};
 use tempfile::NamedTempFile;
 use uuid::Uuid;
 use warp_cli::agent::Harness;
+use warp_core::channel::ChannelState;
 use warp_core::features::FeatureFlag;
 use warp_core::safe_info;
 use warp_errors::report_error;
@@ -614,7 +615,14 @@ pub(super) fn prepare_codex_environment_config(
     }
 
     match resolve_openai_api_key(resolved_env_vars) {
-        Some(api_key) => prepare_codex_auth(&codex_dir.join(CODEX_AUTH_FILE_NAME), &api_key)?,
+        Some(api_key) => {
+            let auth_path = codex_dir.join(CODEX_AUTH_FILE_NAME);
+            // Synth Warp is local-first: without a Warp server this is the user's own Codex
+            // login, so only seed it when there is none.
+            if ChannelState::warp_cloud_enabled() || !auth_path.exists() {
+                prepare_codex_auth(&auth_path, &api_key)?;
+            }
+        }
         None => log::info!("No OPENAI_API_KEY available; skipping Codex auth.json seed"),
     }
 
@@ -700,8 +708,8 @@ fn write_codex_agents_override(codex_dir: &Path, system_prompt: &str) -> Result<
         )
     })?;
 
-    // Note: this currently works because we are only doing this for cloud agents; if we enable
-    // this for local runs we'll want to make sure we don't clobber any existing file overrides.
+    // Note: this currently works because only task-bound runs have a system prompt; if local
+    // runs get one we'll want to make sure we don't clobber any existing file overrides.
     let prompt_path = codex_dir.join(CODEX_AGENTS_OVERRIDE_FILE_NAME);
     fs::write(&prompt_path, system_prompt).with_context(|| {
         format!(
@@ -921,7 +929,10 @@ fn set_codex_model_reasoning_effort(
         .and_then(|config| config.reasoning_level.as_deref())
         .filter(|level| !level.is_empty())
     else {
-        doc.remove(CODEX_MODEL_REASONING_EFFORT_KEY);
+        // Synth Warp is local-first: without a Warp server this is the user's own setting.
+        if ChannelState::warp_cloud_enabled() {
+            doc.remove(CODEX_MODEL_REASONING_EFFORT_KEY);
+        }
         return;
     };
     doc[CODEX_MODEL_REASONING_EFFORT_KEY] = toml_edit::value(reasoning_level);
@@ -936,8 +947,11 @@ fn set_codex_model(
         .filter(|id| !id.is_empty() && *id != "default")
     else {
         // No model specified or "default" selected — remove any pre-existing
-        // key so Codex uses its own default.
-        doc.remove(CODEX_MODEL_KEY);
+        // key so Codex uses its own default. Synth Warp is local-first: without a Warp
+        // server this is the user's own setting, so keep it.
+        if ChannelState::warp_cloud_enabled() {
+            doc.remove(CODEX_MODEL_KEY);
+        }
         return;
     };
     doc[CODEX_MODEL_KEY] = toml_edit::value(model_id);

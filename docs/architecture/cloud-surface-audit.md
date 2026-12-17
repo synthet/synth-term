@@ -133,7 +133,22 @@ no Warp login. When `ChannelState::warp_cloud_enabled()` is false and the run ha
   block-snapshot upload helpers skip those tokens. Oz-task operations fail explicitly.
 
 The harness authenticates with its own login or API key (`codex login`, `ANTHROPIC_API_KEY`, …).
-Codex over PTY additionally installs Warp's Codex plugin from GitHub (`warpdotdev/codex-warp`).
+PTY runs also install Warp's plugins from GitHub: Claude (`warpdotdev/claude-code-warp`) and Codex
+(`warpdotdev/codex-warp`) require theirs, and Gemini installs its extension when it can.
+
+These runs are unattended, on this machine, with no sandbox:
+
+- **Approvals are bypassed.** PTY launches use `--dangerously-skip-permissions` (Claude),
+  `--dangerously-bypass-approvals-and-sandbox` (Codex) or `--yolo` (Gemini). ACP allows everything
+  Warp would ask about and refuses only denylisted commands and protected files.
+- **The CLI's own config is edited, not isolated.** The working directory is marked trusted (for
+  Codex, its child repos too), Claude's onboarding, LSP recommendation and dangerous-mode prompts are
+  turned off, and Codex's startup update check is disabled. Over PTY, Codex `--model` and MCP servers
+  are saved to `config.toml`.
+- **Existing choices are kept** without a Warp server: Codex `model`, `model_reasoning_effort` and
+  `auth.json`, and Gemini's `selectedType`. Codex `auth.json` and Gemini's API-key sign-in are only
+  filled in when missing.
+- Claude over PTY needs bash, zsh or fish. PowerShell is rejected because the launch command uses `<`.
 
 Not yet gated (dormant, end at the sinkhole): the remaining `warp agent list/get/create/...`
 management subcommands still parse and appear in `--help`; they fail at auth.

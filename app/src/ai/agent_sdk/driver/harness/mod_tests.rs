@@ -13,7 +13,7 @@ use warpui::{App, ModelSpawner, SingletonEntity as _};
 use super::{
     HARNESS_FAILURE_OUTPUT_TRUNCATION_MARKER, HarnessKind, HarnessPersistence, HarnessRunner,
     PersistenceOutcome, SavePoint, auth_check_command_for, harness_env_vars, harness_kind,
-    prepare_harness_failure_output, validate_cli_installed,
+    prepare_harness_failure_output, validate_cli_installed, validate_harness_shell,
 };
 use crate::ai::agent_sdk::driver::terminal::{CommandHandle, TerminalDriver};
 use crate::ai::agent_sdk::driver::{AgentDriver, AgentDriverError, IdleTimeoutSender};
@@ -462,6 +462,20 @@ fn apply_transport_fallback_swaps_the_harness_and_the_transport() {
     );
     assert!(matches!(kind, HarnessKind::ThirdParty(_)));
     assert_eq!(transport, HarnessTransport::Pty);
+}
+
+#[test]
+fn claude_terminal_launch_rejects_powershell() {
+    use crate::terminal::shell::ShellType;
+
+    let error = validate_harness_shell(Harness::Claude, Some(ShellType::PowerShell)).unwrap_err();
+    assert!(error.to_string().contains("PowerShell"), "{error}");
+
+    for shell in [ShellType::Bash, ShellType::Zsh, ShellType::Fish] {
+        assert!(validate_harness_shell(Harness::Claude, Some(shell)).is_ok());
+    }
+    assert!(validate_harness_shell(Harness::Claude, None).is_ok());
+    assert!(validate_harness_shell(Harness::Codex, Some(ShellType::PowerShell)).is_ok());
 }
 
 /// Synth Warp is local-first: a locally issued conversation has no server copy, so uploads

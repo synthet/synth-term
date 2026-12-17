@@ -39,6 +39,7 @@ use crate::server::server_api::local_harness_support::is_local_conversation_toke
 use crate::terminal::CLIAgent;
 use crate::terminal::cli_agent_sessions::{CLIAgentSessionStatus, CLIAgentSessionsModel};
 use crate::terminal::model::block::{BlockId, SerializedBlock};
+use crate::terminal::shell::ShellType;
 use crate::util::path::resolve_executable;
 
 pub(crate) mod acp;
@@ -523,6 +524,24 @@ fn acp_harness_kind(harness: Harness) -> Result<HarnessKind, AgentDriverError> {
             })
         }
     }
+}
+
+/// Rejects a session shell that cannot run the harness's terminal launch command. Claude's
+/// redirects the prompt file with `<`, which PowerShell reports as a syntax error.
+pub(super) fn validate_harness_shell(
+    harness: Harness,
+    shell_type: Option<ShellType>,
+) -> Result<(), AgentDriverError> {
+    if harness == Harness::Claude && shell_type == Some(ShellType::PowerShell) {
+        return Err(AgentDriverError::HarnessSetupFailed {
+            harness: harness.to_string(),
+            reason: "Running Claude Code in the terminal requires bash, zsh, or fish; PowerShell \
+                     is not supported. Use `--harness-transport acp` with a Claude ACP adapter \
+                     installed instead."
+                .to_owned(),
+        });
+    }
+    Ok(())
 }
 
 /// URL to install instructions for the harness's CLI.
