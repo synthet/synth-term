@@ -1,20 +1,14 @@
 on:
-  push:
-    branches:
-      - 'master'
-  pull_request:
-    branches:
-      - 'master'
-      - '*_release/*'
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - ready_for_review
-  # Synth Warp: a manual run is the full suite (macOS, Windows tests and clippy, shell
-  # integration matrix, doc tests). Pushes and PRs run the lean set that fits on
-  # GitHub-hosted `ubuntu-latest` / `windows-latest` runners.
+  # Synth Warp: started by hand only. GitHub paused Actions on this fork because of its usage,
+  # so pushes and PRs do not trigger CI. The default is the lean set that fits on GitHub-hosted
+  # `ubuntu-latest` / `windows-latest` runners; `full` adds macOS, Windows tests and clippy,
+  # the shell integration matrix and doc tests.
   workflow_dispatch:
+    inputs:
+      full:
+        description: Run the full suite (macOS, Windows tests and clippy, integration crate, doc tests)
+        type: boolean
+        default: false
   workflow_call:
 
 name: Warp CI
@@ -54,7 +48,7 @@ jobs:
       contents: read # actions/checkout clones the repo
       pull-requests: read # dorny/paths-filter asks the GitHub API for the PR's changed-files list to decide which CI jobs run; reading PR metadata needs this scope
     outputs:
-      affects-database-schema: ${{ github.ref == 'master' || steps.filter.outputs.affects-database-schema }}
+      affects-database-schema: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.affects-database-schema }}
       affects-rust-sources: ${{ github.ref == 'master' || steps.filter.outputs.affects-rust-sources }}
       full-run: ${{ steps.matrices.outputs.full-run }}
       lint-matrix: ${{ steps.matrices.outputs.lint-matrix }}
@@ -100,13 +94,13 @@ jobs:
         id: matrices
         # Synth Warp: macOS runners were never assigned to this repository's jobs, Windows
         # tests outgrew the job timeout during compilation, and Windows clippy outgrew its
-        # timeout. Those run only on manual (workflow_dispatch) runs.
+        # timeout. Those run only on manual runs with `full` set.
         run: |
           LINUX='{"os":"linux","name":"Linux","runner":"ubuntu-latest","is_self_hosted":false,"null_device":"/dev/null"}'
           WINDOWS='{"os":"windows","name":"Windows","runner":"windows-latest","is_self_hosted":false,"null_device":"NUL"}'
           MACOS='{"os":"macos","name":"MacOS","runner":"macos-14","is_self_hosted":false,"null_device":"/dev/null"}'
           WASM='{"os":"wasm","name":"wasm","runner":"ubuntu-latest","is_self_hosted":false,"null_device":"/dev/null"}'
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ inputs.full }}" = "true" ]; then
             echo "full-run=true" >> "$GITHUB_OUTPUT"
             echo "test-matrix=[$MACOS,$LINUX,$WINDOWS]" >> "$GITHUB_OUTPUT"
             echo "lint-matrix=[$MACOS,$LINUX,$WINDOWS]" >> "$GITHUB_OUTPUT"
@@ -136,7 +130,7 @@ jobs:
     # so a 60-minute limit could never warm it.
     timeout-minutes: 120
     env:
-      # Pushes and PRs run unit tests only; manual runs also build and run the integration
+      # Lean runs cover unit tests only; full runs also build and run the integration
       # crate. (The `&& ... || ''` order matters: an empty string is falsy in expressions.)
       UNIT_TEST_SCOPE: ${{ needs.params.outputs.full-run != 'true' && '--exclude integration' || '' }}
       # Selects the unit tests out of whatever was compiled: the integration crate is either

@@ -94,7 +94,7 @@ Commands (`.claude/commands/`) and rules (`.claude/rules/`) are catalogued in
 
 ## Frontmatter invariants (CI-enforced)
 
-`scripts/ci/check_agent_frontmatter.py` enforces these on every PR:
+`scripts/ci/check_agent_frontmatter.py` enforces these in Warp CI (started by hand):
 
 - **Skills:** YAML frontmatter required; `name` is the **first** key and matches the directory
   name; `description` is non-empty; skill names are unique across the tree.
