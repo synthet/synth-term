@@ -12,10 +12,19 @@ noisy `notify-docs` / `publish-agent-dev-image` failures on every `master` push.
 
 ## What runs when
 
-| Trigger | Jobs |
+CI starts **by hand only**. GitHub paused Actions on this fork in November 2026 because of its
+usage, so pushes and PRs do not trigger it. Run it before a release and after an upstream sync;
+for other PRs, run the affected crate's tests, formatting and clippy locally before merging.
+
+```bash
+gh workflow run ci.yml --repo synthet/warp --ref <branch>                 # lean
+gh workflow run ci.yml --repo synthet/warp --ref <branch> -f full=true    # full
+```
+
+| Run | Jobs |
 |---|---|
-| Push to `master`, PR | Linux fmt + clippy, miscellaneous checks, wasm fmt + clippy, release-flag compile checks (Linux, Windows, wasm), Linux unit tests (no `integration` crate), DB migration check when the schema changes |
-| Manual run (`workflow_dispatch`) | Everything above, plus macOS jobs, Windows tests and clippy, the `integration` crate with the shell matrix (bash, fish, zsh, PowerShell), and doc tests |
+| Lean (default) | Linux fmt + clippy, miscellaneous checks, wasm fmt + clippy, release-flag compile checks (Linux, Windows, wasm), Linux unit tests (no `integration` crate), DB migration check |
+| Full (`full=true`) | Everything above, plus macOS jobs, Windows tests and clippy, the `integration` crate with the shell matrix (bash, fish, zsh, PowerShell), and doc tests |
 
 Why the split (2026-11-14 audit of runs #20–#33, none of which finished green):
 
@@ -31,5 +40,5 @@ test VM), trunk.io result uploads (Warp's account), the `agent_mode_evals` compi
 `warpdotdev/agent-mode-evals`), and the disabled remote-server job.
 
 When merging `warpdotdev/warp` `master`, expect `.github/workflows/` to gain upstream files
-again. Reconcile by keeping `ci.yml` fork overrides (owner + runners, no repo-sync lint) and
+again. Reconcile by keeping `ci.yml` fork overrides (manual trigger, owner + runners, no repo-sync lint) and
 deleting reintroduced upstream-only workflows unless you intentionally adopt them.
