@@ -1,7 +1,6 @@
 # Synth Term
 
-Local-first fork of the Warp terminal client. Every branch, PR and push goes to `synthet/warp`;
-`warpdotdev/warp` is a read-only source.
+Local-first fork of the Warp terminal client.
 
 @AGENTS.md
 
