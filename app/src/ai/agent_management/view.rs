@@ -115,6 +115,20 @@ fn format_request_usage(
     format!("{label}: {value}")
 }
 
+/// Synth Warp is local-first: the Source dropdown is hidden without cloud agents, and every
+/// local run is `Interactive`. A source saved by an earlier build would then hide every run
+/// behind a control the user can no longer see, so it is dropped on restore.
+fn restored_filters(
+    persisted_filters: Option<PersistedAgentManagementFilters>,
+    cloud_agents_enabled: bool,
+) -> AgentManagementFilters {
+    let mut filters = persisted_filters.map(|p| p.filters).unwrap_or_default();
+    if !cloud_agents_enabled {
+        filters.source = SourceFilter::All;
+    }
+    filters
+}
+
 #[cfg(test)]
 #[path = "view_tests.rs"]
 mod tests;
@@ -377,7 +391,7 @@ impl AgentManagementView {
 
         let has_dismissed_setup_guide = *AISettings::as_ref(ctx).did_dismiss_cloud_setup_guide;
 
-        let filters = persisted_filters.map(|p| p.filters).unwrap_or_default();
+        let filters = restored_filters(persisted_filters, ChannelState::cloud_agents_enabled());
 
         let details_panel: ViewHandle<ConversationDetailsPanel> =
             ctx.add_typed_action_view(|ctx| {

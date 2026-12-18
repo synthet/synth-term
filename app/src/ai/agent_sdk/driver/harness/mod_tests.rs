@@ -12,8 +12,9 @@ use warpui::{App, ModelSpawner, SingletonEntity as _};
 
 use super::{
     HARNESS_FAILURE_OUTPUT_TRUNCATION_MARKER, HarnessKind, HarnessPersistence, HarnessRunner,
-    PersistenceOutcome, SavePoint, auth_check_command_for, harness_env_vars, harness_kind,
-    prepare_harness_failure_output, validate_cli_installed, validate_harness_shell,
+    HarnessSupportSkills, PersistenceOutcome, SavePoint, auth_check_command_for, harness_env_vars,
+    harness_kind, is_local_only_run, prepare_harness_failure_output, validate_cli_installed,
+    validate_harness_shell,
 };
 use crate::ai::agent_sdk::driver::terminal::{CommandHandle, TerminalDriver};
 use crate::ai::agent_sdk::driver::{AgentDriver, AgentDriverError, IdleTimeoutSender};
@@ -508,4 +509,37 @@ fn uploads_skip_locally_issued_conversations() {
         ))
         .expect("transcript upload is skipped");
     assert!(usage.into_request().is_none());
+}
+
+fn some_task_id() -> Option<crate::ai::ambient_agents::AmbientAgentTaskId> {
+    Some(uuid::Uuid::new_v4().to_string().parse().unwrap())
+}
+
+/// Synth Warp is local-first: with no Warp server and no Oz task, Oz's harness-support skills
+/// and platform plugin are left out, because `warp harness-support` could only fail.
+#[test]
+#[serial_test::serial]
+fn local_only_run_leaves_out_harness_support() {
+    assert!(is_local_only_run(None));
+    assert!(!is_local_only_run(some_task_id()));
+    assert_eq!(
+        HarnessSupportSkills::Bundled.for_run(is_local_only_run(None)),
+        HarnessSupportSkills::None
+    );
+    assert_eq!(
+        HarnessSupportSkills::Bundled.for_run(is_local_only_run(some_task_id())),
+        HarnessSupportSkills::Bundled
+    );
+}
+
+#[test]
+#[serial_test::serial]
+fn self_hosted_server_run_keeps_harness_support() {
+    let _self_hosted =
+        crate::server::server_api::local_harness_support::SelfHostedServerRootForTest::new();
+    assert!(!is_local_only_run(None));
+    assert_eq!(
+        HarnessSupportSkills::Bundled.for_run(is_local_only_run(None)),
+        HarnessSupportSkills::Bundled
+    );
 }

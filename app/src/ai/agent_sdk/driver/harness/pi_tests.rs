@@ -9,8 +9,8 @@ use warp_managed_secrets::ManagedSecretValue;
 
 use super::super::harness_env_vars;
 use super::{
-    PI_CODING_AGENT_DIR_ENV, pi_mcp_config, prepare_pi_environment_config, prepare_pi_settings,
-    prepare_pi_system_prompt, publish_skills_for_pi,
+    HarnessSupportSkills, PI_CODING_AGENT_DIR_ENV, pi_mcp_config, prepare_pi_environment_config,
+    prepare_pi_settings, prepare_pi_system_prompt, publish_skills_for_pi,
 };
 use crate::ai::ambient_agents::task::HarnessModelConfig;
 use crate::ai::mcp::JSONMCPServer;
@@ -390,6 +390,7 @@ fn skills_are_published_into_the_agent_skill_root() {
         &agent_dir,
         &[PathBuf::from("factory/skills")],
         false,
+        HarnessSupportSkills::Bundled,
     )
     .unwrap();
 

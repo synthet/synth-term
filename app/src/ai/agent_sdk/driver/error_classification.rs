@@ -350,6 +350,13 @@ pub fn classify_driver_error(error: &AgentDriverError) -> (AgentTaskState, TaskS
                 PlatformErrorCode::ResourceNotFound,
             ),
         ),
+        AgentDriverError::HarnessTurnFailed { harness } => (
+            AgentTaskState::Failed,
+            TaskStatusUpdate::with_error_code(
+                format!("Harness '{harness}' ended its run on a failed turn"),
+                PlatformErrorCode::InternalError,
+            ),
+        ),
         AgentDriverError::HarnessCommandFailed { exit_code, output } => {
             let mut platform_error =
                 PlatformErrorInfo::new(PlatformErrorCode::InternalError, false);

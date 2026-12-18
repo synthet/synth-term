@@ -68,6 +68,13 @@ use gemini::GeminiHarness;
 use harness_persistence::{HarnessPersistence, PersistenceOutcome};
 use pi::pi_env_vars;
 pub(crate) use skill_dirs_publish::{HarnessSupportSkills, create_symlink};
+
+/// Synth Warp is local-first: a run with no Warp server configured never has an Oz task, so
+/// Oz's harness-support skills and platform plugin, which call `warp harness-support`, are left
+/// out.
+pub(crate) fn is_local_only_run(task_id: Option<AmbientAgentTaskId>) -> bool {
+    task_id.is_none() && !ChannelState::warp_cloud_enabled()
+}
 pub(crate) use telemetry::ThirdPartyHarnessTelemetryEvent;
 
 const HARNESS_FAILURE_OUTPUT_TRUNCATION_MARKER: &str = "\n… harness output truncated …\n";

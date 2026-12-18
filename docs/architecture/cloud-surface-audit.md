@@ -130,11 +130,18 @@ no Warp login. When `ChannelState::warp_cloud_enabled()` is false and the run ha
   (`AppExecutionMode::can_show_onboarding`), so the headless driver gets a terminal;
 - `LocalHarnessSupportClient` (`server/server_api/local_harness_support.rs`) replaces warp-server's
   harness-support API: it issues `local-…` conversation tokens, and the transcript and
-  block-snapshot upload helpers skip those tokens. Oz-task operations fail explicitly.
+  block-snapshot upload helpers skip those tokens. Oz-task operations fail explicitly;
+- over ACP, the agent's answers go to stdout in the chosen `--output-format`, and a run whose last
+  turn failed exits with an error even when the adapter itself exits cleanly
+  (`failed_native_turn_error` in `agent_sdk/driver.rs`).
 
 The harness authenticates with its own login or API key (`codex login`, `ANTHROPIC_API_KEY`, …).
-PTY runs also install Warp's plugins from GitHub: Claude (`warpdotdev/claude-code-warp`) and Codex
-(`warpdotdev/codex-warp`) require theirs, and Gemini installs its extension when it can.
+PTY runs still install Warp's notification plugin (Claude, Codex) or extension (Gemini) when they
+can, which may fetch from GitHub; a failed install doesn't stop the run. Oz's platform plugin
+(`oz-harness-support@claude-code-warp` for Claude) and the bundled harness-support skills
+(`oz-finish-task`, `oz-report-pr`, …) are left out (`harness::is_local_only_run`): they call
+`warp harness-support`, which needs an Oz task. A platform plugin installed by an earlier run stays
+in the CLI's own config.
 
 These runs are unattended, on this machine, with no sandbox:
 
