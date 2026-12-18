@@ -54,7 +54,7 @@ intended five-line docs change.
 ## Before any remote write
 
 State the target repo out loud and confirm it is `synthet/warp`. Per
-[`CLAUDE.md`](../../CLAUDE.md), GitHub mutations need explicit task intent **and target
+[`AGENTS.md`](../../AGENTS.md), GitHub mutations need explicit task intent **and target
 verification** — this rule is that verification step.
 
 Working if: every PR, push, and issue you create is on `synthet/warp`, and upstream only ever

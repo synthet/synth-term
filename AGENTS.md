@@ -58,6 +58,15 @@ Work is claimed from existing **GitHub issues** and `specs/` / `.agents/specs/` 
 Do not invent a parallel queue in `.agent/backlog/items.md`. Provider docs remain under
 [`.agent/backlog/`](.agent/backlog/README.md) for optional `/task-claim` use.
 
+## Permissions and safety
+
+- **Remote writes** (`gh pr`, `gh issue`, pushes) go to `synthet/warp` only, for an explicit task. Name the
+  target repository in every command; see "Git remotes & PR targets" below.
+- **Sending code, prompts, logs or artifacts to an external service** needs explicit approval and a secrets
+  check.
+- **Never** commit secrets or modify `.git/config`. Destructive operations always need confirmation.
+- Author our skills in `.claude/skills/`, next to the framework ones, then run the sync.
+
 <!-- END SYNTHET-CODE-FRAMEWORK -->
 
 
