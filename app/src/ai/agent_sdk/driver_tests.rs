@@ -38,7 +38,7 @@ use super::{
     LEGACY_OZ_PARENT_STATE_ROOT_ENV, OZ_MESSAGE_LISTENER_MANAGED_EXTERNALLY_ENV,
     OZ_MESSAGE_LISTENER_STATE_ROOT_ENV, PlatformErrorCode, PluginInstallError,
     SDKConversationOutputStatus, WARP_MESSAGE_LISTENER_STATE_ROOT_ENV, build_secret_env_vars,
-    debug_turn_task_state, harness_idle_action_for_conversation_status,
+    debug_turn_task_state, failed_native_turn_error, harness_idle_action_for_conversation_status,
     idle_window_for_cli_session_status, idle_window_for_terminal_status,
     setup_failure_status_update, terminal_status_log_outcome,
 };
@@ -3164,4 +3164,20 @@ fn plugin_failure_reason_omits_empty_cli_log() {
         AgentDriver::plugin_failure_reason("Install failed", &error),
         "Install failed: No plugin manager available"
     );
+}
+
+/// Synth Warp is local-first: a failed ACP turn followed by a clean adapter exit must still fail
+/// a local-only run, which has no Oz task status to report it.
+#[test]
+fn local_run_ending_on_failed_turn_is_an_error() {
+    let error = failed_native_turn_error("claude", true, Some(&ConversationStatus::Error));
+    assert!(matches!(
+        error,
+        Some(AgentDriverError::HarnessTurnFailed { ref harness }) if harness == "claude"
+    ));
+    assert!(failed_native_turn_error("claude", true, Some(&ConversationStatus::Success)).is_none());
+    // PTY runs have no native conversation.
+    assert!(failed_native_turn_error("claude", true, None).is_none());
+    // Runs with an Oz task report the failure through the task status.
+    assert!(failed_native_turn_error("claude", false, Some(&ConversationStatus::Error)).is_none());
 }

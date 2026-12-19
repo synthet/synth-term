@@ -35,9 +35,11 @@ use crate::ai::attachment_utils::DownloadedAttachment;
 use crate::ai::mcp::JSONMCPServer;
 use crate::server::server_api::ServerApi;
 use crate::server::server_api::harness_support::{HarnessSupportClient, upload_to_target};
+use crate::server::server_api::local_harness_support::is_local_conversation_token;
 use crate::terminal::CLIAgent;
 use crate::terminal::cli_agent_sessions::{CLIAgentSessionStatus, CLIAgentSessionsModel};
 use crate::terminal::model::block::{BlockId, SerializedBlock};
+use crate::terminal::shell::ShellType;
 use crate::util::path::resolve_executable;
 
 pub(crate) mod acp;
@@ -66,6 +68,13 @@ use gemini::GeminiHarness;
 use harness_persistence::{HarnessPersistence, PersistenceOutcome};
 use pi::pi_env_vars;
 pub(crate) use skill_dirs_publish::{HarnessSupportSkills, create_symlink};
+
+/// Synth Warp is local-first: a run with no Warp server configured never has an Oz task, so
+/// Oz's harness-support skills and platform plugin, which call `warp harness-support`, are left
+/// out.
+pub(crate) fn is_local_only_run(task_id: Option<AmbientAgentTaskId>) -> bool {
+    task_id.is_none() && !ChannelState::warp_cloud_enabled()
+}
 pub(crate) use telemetry::ThirdPartyHarnessTelemetryEvent;
 
 const HARNESS_FAILURE_OUTPUT_TRUNCATION_MARKER: &str = "\n… harness output truncated …\n";
@@ -524,6 +533,24 @@ fn acp_harness_kind(harness: Harness) -> Result<HarnessKind, AgentDriverError> {
     }
 }
 
+/// Rejects a session shell that cannot run the harness's terminal launch command. Claude's
+/// redirects the prompt file with `<`, which PowerShell reports as a syntax error.
+pub(super) fn validate_harness_shell(
+    harness: Harness,
+    shell_type: Option<ShellType>,
+) -> Result<(), AgentDriverError> {
+    if harness == Harness::Claude && shell_type == Some(ShellType::PowerShell) {
+        return Err(AgentDriverError::HarnessSetupFailed {
+            harness: harness.to_string(),
+            reason: "Running Claude Code in the terminal requires bash, zsh, or fish; PowerShell \
+                     is not supported. Use `--harness-transport acp` with a Claude ACP adapter \
+                     installed instead."
+                .to_owned(),
+        });
+    }
+    Ok(())
+}
+
 /// URL to install instructions for the harness's CLI.
 fn install_docs_url(harness: Harness) -> Option<&'static str> {
     match harness {
@@ -958,6 +985,10 @@ pub(crate) async fn upload_block_snapshot(
     conversation_id: &ServerConversationToken,
     block: SerializedBlock,
 ) -> Result<()> {
+    // Synth Warp is local-first: a locally issued conversation has no server copy.
+    if is_local_conversation_token(conversation_id) {
+        return Ok(());
+    }
     log::info!("Uploading block snapshot for CLI agent to conversation {conversation_id}");
     let target = client
         .get_block_snapshot_upload_target(conversation_id)

@@ -218,6 +218,7 @@ pub(super) fn publish_skills_for_pi(
     agent_dir: &Path,
     skill_dirs: &[PathBuf],
     has_deferred_repositories: bool,
+    harness_support_skills: HarnessSupportSkills,
 ) -> Result<()> {
     let skill_root = agent_dir.join("skills");
     let published = publish_skills_for_harness(
@@ -226,7 +227,7 @@ pub(super) fn publish_skills_for_pi(
         warp_isolation_platform::detect().is_some(),
         skill_dirs,
         has_deferred_repositories,
-        HarnessSupportSkills::Bundled,
+        harness_support_skills,
     )?;
     if !published.is_empty() {
         let published = published.len();
