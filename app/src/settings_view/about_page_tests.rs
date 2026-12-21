@@ -1,8 +1,17 @@
-use super::*;
 use warpui::AssetProvider as _;
 
+use super::*;
 use crate::ASSETS;
 use crate::util::links;
+
+fn expected_fork_version() -> &'static str {
+    let version = include_str!("../../../VERSION").trim();
+    if version.is_empty() {
+        env!("CARGO_PKG_VERSION")
+    } else {
+        version
+    }
+}
 
 #[test]
 fn about_version_prefers_release_tag() {
@@ -18,8 +27,8 @@ fn about_version_fallback_is_not_placeholder() {
         "display version should keep the leading v: {version}"
     );
     assert!(
-        version.contains(env!("CARGO_PKG_VERSION")),
-        "untagged builds should include the crate version: {version}"
+        version.contains(expected_fork_version()),
+        "untagged builds should include the fork version: {version}"
     );
 }
 
@@ -69,7 +78,7 @@ fn about_headline_matches_the_version_row() {
     assert_eq!(headline_text("v0.1.0+081315e7"), "Synth Term 0.1.0");
     assert_eq!(
         headline_text(about_version_text(None)),
-        format!("Synth Term {}", env!("CARGO_PKG_VERSION"))
+        format!("Synth Term {}", expected_fork_version())
     );
     assert!(UPSTREAM_NOTICE.contains("Not affiliated"));
 }
