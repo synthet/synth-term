@@ -12,8 +12,9 @@ use warpui::{App, ModelSpawner, SingletonEntity as _};
 
 use super::{
     HARNESS_FAILURE_OUTPUT_TRUNCATION_MARKER, HarnessKind, HarnessPersistence, HarnessRunner,
-    PersistenceOutcome, SavePoint, auth_check_command_for, harness_env_vars, harness_kind,
-    prepare_harness_failure_output, validate_cli_installed,
+    HarnessSupportSkills, PersistenceOutcome, SavePoint, auth_check_command_for, harness_env_vars,
+    harness_kind, is_local_only_run, prepare_harness_failure_output, validate_cli_installed,
+    validate_harness_shell,
 };
 use crate::ai::agent_sdk::driver::terminal::{CommandHandle, TerminalDriver};
 use crate::ai::agent_sdk::driver::{AgentDriver, AgentDriverError, IdleTimeoutSender};
@@ -462,4 +463,83 @@ fn apply_transport_fallback_swaps_the_harness_and_the_transport() {
     );
     assert!(matches!(kind, HarnessKind::ThirdParty(_)));
     assert_eq!(transport, HarnessTransport::Pty);
+}
+
+#[test]
+fn claude_terminal_launch_rejects_powershell() {
+    use crate::terminal::shell::ShellType;
+
+    let error = validate_harness_shell(Harness::Claude, Some(ShellType::PowerShell)).unwrap_err();
+    assert!(error.to_string().contains("PowerShell"), "{error}");
+
+    for shell in [ShellType::Bash, ShellType::Zsh, ShellType::Fish] {
+        assert!(validate_harness_shell(Harness::Claude, Some(shell)).is_ok());
+    }
+    assert!(validate_harness_shell(Harness::Claude, None).is_ok());
+    assert!(validate_harness_shell(Harness::Codex, Some(ShellType::PowerShell)).is_ok());
+}
+
+/// Synth Warp is local-first: a locally issued conversation has no server copy, so uploads
+/// return before asking for an upload target (which the local client refuses to provide).
+#[test]
+fn uploads_skip_locally_issued_conversations() {
+    use crate::ai::agent::api::ServerConversationToken;
+    use crate::server::server_api::local_harness_support::LocalHarnessSupportClient;
+    use crate::terminal::model::block::SerializedBlock;
+
+    let client = LocalHarnessSupportClient::new(Arc::new(http_client::Client::new()));
+    let token = ServerConversationToken::new("local-test".to_string());
+
+    futures::executor::block_on(super::upload_block_snapshot(
+        &client,
+        &token,
+        SerializedBlock::new_for_test(b"ls".to_vec(), b"out".to_vec()),
+    ))
+    .expect("block snapshot upload is skipped");
+
+    let usage =
+        futures::executor::block_on(super::transcript_persistence::upload_captured_transcript(
+            &client,
+            &token,
+            super::transcript_persistence::CapturedTranscript {
+                transcript_body: b"{}".to_vec(),
+                usage_request: None,
+                needs_retry: false,
+            },
+        ))
+        .expect("transcript upload is skipped");
+    assert!(usage.into_request().is_none());
+}
+
+fn some_task_id() -> Option<crate::ai::ambient_agents::AmbientAgentTaskId> {
+    Some(uuid::Uuid::new_v4().to_string().parse().unwrap())
+}
+
+/// Synth Warp is local-first: with no Warp server and no Oz task, Oz's harness-support skills
+/// and platform plugin are left out, because `warp harness-support` could only fail.
+#[test]
+#[serial_test::serial]
+fn local_only_run_leaves_out_harness_support() {
+    assert!(is_local_only_run(None));
+    assert!(!is_local_only_run(some_task_id()));
+    assert_eq!(
+        HarnessSupportSkills::Bundled.for_run(is_local_only_run(None)),
+        HarnessSupportSkills::None
+    );
+    assert_eq!(
+        HarnessSupportSkills::Bundled.for_run(is_local_only_run(some_task_id())),
+        HarnessSupportSkills::Bundled
+    );
+}
+
+#[test]
+#[serial_test::serial]
+fn self_hosted_server_run_keeps_harness_support() {
+    let _self_hosted =
+        crate::server::server_api::local_harness_support::SelfHostedServerRootForTest::new();
+    assert!(!is_local_only_run(None));
+    assert_eq!(
+        HarnessSupportSkills::Bundled.for_run(is_local_only_run(None)),
+        HarnessSupportSkills::Bundled
+    );
 }

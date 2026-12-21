@@ -5,7 +5,8 @@
 // client fs write + read round trip -> think tool call -> edit tool call with a diff -> final
 // message -> `end_turn`.
 //
-// Usage: node fake_agent.mjs [--delay-ms N] [--fail]
+// Usage: node fake_agent.mjs [--delay-ms N] [--fail] [--prompt-error]
+// --prompt-error answers `session/prompt` with a JSON-RPC error, then exits 0 when stdin closes.
 import { createInterface } from "node:readline";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,6 +14,7 @@ import { join } from "node:path";
 const args = process.argv.slice(2);
 const delayMs = Number(args[args.indexOf("--delay-ms") + 1]) || 150;
 const shouldFail = args.includes("--fail");
+const promptError = args.includes("--prompt-error");
 
 let nextId = 1;
 const pending = new Map();
@@ -183,6 +185,7 @@ async function handleRequest(message) {
       sessionId = `sess_${Date.now()}`;
       return { sessionId };
     case "session/prompt":
+      if (promptError) throw { code: -32603, message: "scripted prompt failure" };
       return runTurn(message.params.prompt ?? []);
     case "session/cancel":
       return null;

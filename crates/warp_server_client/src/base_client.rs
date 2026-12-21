@@ -234,6 +234,11 @@ impl BaseClient {
         self.external_client.as_ref()
     }
 
+    /// Returns an owned handle to the pooled external HTTP client.
+    pub fn owned_external_http_client(&self) -> Arc<http_client::Client> {
+        self.external_client.clone()
+    }
+
     /// Returns an owned handle to the shared HTTP client for GraphQL operations.
     pub fn owned_http_client(&self) -> Arc<http_client::Client> {
         self.client.clone()

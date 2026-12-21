@@ -111,6 +111,8 @@ use crate::ai::blocklist::{
 use crate::ai::mcp::JSONTransportType;
 use crate::server::server_api::ServerApi;
 use crate::server::server_api::harness_support::HarnessSupportClient;
+// Synth Warp is local-first: no Warp server means a local harness-support stand-in.
+use crate::server::server_api::local_harness_support::harness_support_client_for;
 use crate::terminal::CLIAgent;
 
 /// Format slug sent to the server when creating the conversation: its history is stored as
@@ -186,6 +188,7 @@ impl AcpHarness {
         resolved_secrets: &HashMap<String, ManagedSecretValue>,
         resolved_mcp_servers: &HashMap<String, JSONMCPServer>,
         third_party_harness_model_config: Option<&HarnessModelConfig>,
+        harness_support_skills: HarnessSupportSkills,
     ) -> Result<()> {
         match self.harness {
             Harness::Claude => prepare_claude_environment_config(
@@ -194,7 +197,7 @@ impl AcpHarness {
                 resolved_env_vars,
                 skill_dirs,
                 factory_repository_contract,
-                HarnessSupportSkills::Bundled,
+                harness_support_skills,
             ),
             // MCP servers are handed to the agent in `session/new` and the model is selected
             // through the session's config options, so neither is written into `config.toml`.
@@ -212,7 +215,7 @@ impl AcpHarness {
                     harness_working_dir,
                     skill_dirs,
                     factory_repository_contract,
-                    HarnessSupportSkills::Bundled,
+                    harness_support_skills,
                 )
             }
             Harness::Gemini => {
@@ -222,7 +225,7 @@ impl AcpHarness {
                     harness_working_dir,
                     skill_dirs,
                     factory_repository_contract,
-                    HarnessSupportSkills::Bundled,
+                    harness_support_skills,
                 )
             }
             Harness::Pi => {
@@ -239,6 +242,7 @@ impl AcpHarness {
                     &agent_dir,
                     skill_dirs,
                     factory_repository_contract,
+                    harness_support_skills,
                 )
             }
             Harness::Oz | Harness::OpenCode | Harness::Unknown => Ok(()),
@@ -358,6 +362,7 @@ impl ThirdPartyHarness for AcpHarness {
             resolved_secrets,
             &resolved_mcp_servers.configs,
             third_party_harness_model_config,
+            HarnessSupportSkills::Bundled.for_run(super::is_local_only_run(task_id)),
         )
         .map_err(|error| AgentDriverError::HarnessConfigSetupFailed {
             harness: self.harness.to_string(),
@@ -416,7 +421,7 @@ impl ThirdPartyHarness for AcpHarness {
             harness_working_dir: harness_working_dir.to_path_buf(),
             model_config: third_party_harness_model_config.cloned(),
             task_id,
-            client: server_api,
+            client: harness_support_client_for(server_api),
             terminal_driver,
             attachments: Arc::new(attachments),
             mcp_servers: resolved_mcp_servers

@@ -623,6 +623,21 @@ enum HarnessIdleAction {
     Ignore,
 }
 
+/// Synth Warp is local-first: an ACP adapter records a failed turn on the native conversation
+/// and may still exit cleanly. A local-only run has no Oz task status to carry that failure,
+/// so the run's result must.
+fn failed_native_turn_error(
+    harness: &str,
+    local_only_run: bool,
+    final_status: Option<&ConversationStatus>,
+) -> Option<AgentDriverError> {
+    (local_only_run && matches!(final_status, Some(ConversationStatus::Error))).then(|| {
+        AgentDriverError::HarnessTurnFailed {
+            harness: harness.to_owned(),
+        }
+    })
+}
+
 /// [`idle_window_for_terminal_status`] for a harness whose progress is the status of the native
 /// conversation it drives. While the harness `is_settling_turn` (see
 /// [`HarnessRunner::is_settling_turn`]) a settled status is transitional, so nothing is
@@ -1286,6 +1301,8 @@ pub enum AgentDriverError {
         harness: String,
         conversation_id: String,
     },
+    #[error("Harness '{harness}' ended its run on a failed turn")]
+    HarnessTurnFailed { harness: String },
     #[error("Harness command exited with code {exit_code}")]
     HarnessCommandFailed {
         exit_code: i32,
@@ -1433,7 +1450,11 @@ impl AgentDriver {
     ) -> Result<ModelHandle<Self>, AgentDriverError> {
         // If we're not logged in, the root view will go to an auth screen, and all subsequent steps will fail.
         // This should be impossible, since we enforce login before reaching this point.
-        if !AuthStateProvider::as_ref(ctx).get().is_logged_in() {
+        // Synth Warp is local-first: a third-party harness with no Warp server and no Oz task
+        // runs without a Warp account (the root view never shows an auth screen in this build).
+        let local_only_harness_run =
+            super::is_local_only_harness(options.selected_harness, options.task_id.is_some());
+        if !local_only_harness_run && !AuthStateProvider::as_ref(ctx).get().is_logged_in() {
             return Err(AgentDriverError::NotLoggedIn);
         }
         let (terminal_inputs, config) = split_run_options(options)?;
@@ -2204,6 +2225,12 @@ impl AgentDriver {
                                 background.clone(),
                             ),
                             EnvironmentSnapshotReporter::new(task_id, ai_client, background),
+                        ),
+                        // Synth Warp is local-first: without a Warp server a run never has an
+                        // Oz task, so there is nothing to report to and nothing to flag.
+                        None if !warp_core::channel::ChannelState::warp_cloud_enabled() => (
+                            SetupClientEventReporter::noop(ai_client.clone(), background.clone()),
+                            EnvironmentSnapshotReporter::noop(ai_client, background),
                         ),
                         None => {
                             report_error!(
@@ -3006,11 +3033,25 @@ impl AgentDriver {
         if !harness.drives_cli_agent_session() {
             foreground
                 .spawn(move |me, ctx| {
-                    me.subscribe_to_native_conversation_status_events(harness_exit, ctx)
+                    me.subscribe_to_native_conversation_status_events(harness_exit, ctx);
+                    if harness::is_local_only_run(me.task_id) {
+                        me.subscribe_to_native_conversation_output(ctx);
+                    }
                 })
                 .await?;
             return Ok(exit_rx);
         }
+
+        // Reject a shell that cannot run the launch command before anything is installed or
+        // written to the harness's config.
+        let shell_type = foreground
+            .spawn(|me, ctx| {
+                me.terminal_driver
+                    .as_ref(ctx)
+                    .active_session_shell_type(ctx)
+            })
+            .await?;
+        harness::validate_harness_shell(harness.harness(), shell_type)?;
 
         // Subscribe to CLI agent session events so we can update the task
         // state as the harness emits stop/blocked notifications.
@@ -3019,7 +3060,9 @@ impl AgentDriver {
             .await?;
 
         // Install plugins before running the harness command.
-        Self::setup_harness_plugins(harness, foreground, events).await?;
+        let local_only_run =
+            harness::is_local_only_run(foreground.spawn(|me, _| me.task_id).await?);
+        Self::setup_harness_plugins(harness, foreground, events, local_only_run).await?;
 
         Ok(exit_rx)
     }
@@ -3028,9 +3071,13 @@ impl AgentDriver {
         harness: &dyn ThirdPartyHarness,
         foreground: &ModelSpawner<Self>,
         events: &SetupClientEventReporter,
+        local_only_run: bool,
     ) -> Result<(), AgentDriverError> {
         let harness_name = harness.cli_agent().command_prefix();
-        let requires_platform_plugin = harness.requires_verified_platform_plugin();
+        // Synth Warp is local-first: the platform plugin only serves an Oz task, which a
+        // local-only run never has, so it is neither required nor installed.
+        let requires_platform_plugin =
+            harness.requires_verified_platform_plugin() && !local_only_run;
         let shell_launch_data = foreground
             .spawn(|me, ctx| me.terminal_driver.as_ref(ctx).active_shell_launch_data(ctx))
             .await?;
@@ -3062,6 +3109,9 @@ impl AgentDriver {
         };
 
         Self::setup_notification_plugin(manager.as_ref(), events).await;
+        if local_only_run {
+            return Ok(());
+        }
         Self::setup_platform_plugin(
             harness_name,
             manager.as_ref(),
@@ -3537,7 +3587,19 @@ impl AgentDriver {
         let exit_code = command_result?;
         log::debug!("Agent harness exited with status {exit_code}");
         if exit_code.was_successful() {
-            Ok(())
+            let (local_only_run, final_status) = foreground
+                .spawn(|me, ctx| {
+                    (
+                        harness::is_local_only_run(me.task_id),
+                        me.native_conversation_status(ctx),
+                    )
+                })
+                .await
+                .unwrap_or((false, None));
+            match failed_native_turn_error(&harness_name, local_only_run, final_status.as_ref()) {
+                Some(error) => Err(error),
+                None => Ok(()),
+            }
         } else {
             Err(AgentDriverError::HarnessCommandFailed {
                 exit_code: exit_code.value(),
@@ -4612,6 +4674,82 @@ impl AgentDriver {
                 }
             }
         });
+    }
+
+    /// Synth Warp is local-first: a local-only run has no Oz task to carry the harness's answer,
+    /// so the turns an ACP harness authors on the native conversation go to stdout in the
+    /// requested output format, as the built-in agent's do in [`Self::execute_run`].
+    fn subscribe_to_native_conversation_output(&self, ctx: &mut ModelContext<Self>) {
+        let mut written_conversation_id = false;
+        ctx.subscribe_to_model(
+            &BlocklistAIHistoryModel::handle(ctx),
+            move |me, _, event, ctx| {
+                let BlocklistAIHistoryEvent::UpdatedStreamingExchange {
+                    exchange_id,
+                    conversation_id,
+                    ..
+                } = event
+                else {
+                    return;
+                };
+                let bound_conversation_id = me
+                    .terminal_driver
+                    .as_ref(ctx)
+                    .terminal_view()
+                    .as_ref(ctx)
+                    .ai_controller()
+                    .as_ref(ctx)
+                    .native_prompt_conversation_id();
+                if bound_conversation_id != Some(*conversation_id) {
+                    return;
+                }
+                let Some(conversation) =
+                    BlocklistAIHistoryModel::as_ref(ctx).conversation(conversation_id)
+                else {
+                    return;
+                };
+                if !written_conversation_id
+                    && let Some(token) = conversation.server_conversation_token()
+                {
+                    let token = token.as_str().to_string();
+                    report_if_error!(
+                        output::with_stdout_buffered(|buf| match me.output_format {
+                            OutputFormat::Json | OutputFormat::Ndjson => {
+                                output::json::conversation_started(&token, buf)
+                            }
+                            OutputFormat::Text | OutputFormat::Pretty => {
+                                output::text::conversation_started(&token, buf)
+                            }
+                        })
+                        .context("Failed to write conversation ID")
+                    );
+                    written_conversation_id = true;
+                }
+                if let Some(exchange) = conversation.exchange_with_id(*exchange_id)
+                    && exchange.output_status.is_finished()
+                {
+                    report_if_error!(
+                        me.write_exchange_output(exchange)
+                            .context("Failed to write exchange output")
+                    );
+                }
+            },
+        );
+    }
+
+    /// Status of the native conversation a harness authors itself (ACP), if any.
+    fn native_conversation_status(&self, ctx: &AppContext) -> Option<ConversationStatus> {
+        let conversation_id = self
+            .terminal_driver
+            .as_ref(ctx)
+            .terminal_view()
+            .as_ref(ctx)
+            .ai_controller()
+            .as_ref(ctx)
+            .native_prompt_conversation_id()?;
+        BlocklistAIHistoryModel::as_ref(ctx)
+            .conversation(&conversation_id)
+            .map(|conversation| conversation.status().clone())
     }
 
     fn request_harness_save(&self, ctx: &mut ModelContext<Self>) {

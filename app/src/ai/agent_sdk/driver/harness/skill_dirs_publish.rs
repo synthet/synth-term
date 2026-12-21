@@ -79,6 +79,16 @@ pub(crate) enum HarnessSupportSkills {
     /// Published from the copies shipped in Warp's bundled resources, for transports that
     /// never run a plugin install.
     Bundled,
+    /// Not published. Synth Warp is local-first: a run with no Warp server has no Oz task, so
+    /// the `warp harness-support` commands these skills call could only fail.
+    None,
+}
+
+impl HarnessSupportSkills {
+    /// This mode for a run with an Oz task; [`Self::None`] for a local-only run.
+    pub(crate) fn for_run(self, local_only_run: bool) -> Self {
+        if local_only_run { Self::None } else { self }
+    }
 }
 
 /// The bundled directory holding Oz's harness-support skills, when the bundled resources are

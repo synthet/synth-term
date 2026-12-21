@@ -164,3 +164,28 @@ fn prepare_gemini_settings_omits_context_when_no_system_prompt() {
     let settings: Value = serde_json::from_slice(&fs::read(settings_path).unwrap()).unwrap();
     assert!(settings.get("context").is_none());
 }
+
+/// Synth Warp is local-first: without a Warp server, settings.json is the user's own.
+#[test]
+#[serial_test::serial]
+fn local_only_gemini_keeps_existing_auth_selection() {
+    assert!(!ChannelState::warp_cloud_enabled());
+    let tmp = TempDir::new().unwrap();
+    let settings_path = tmp.path().join("settings.json");
+    fs::write(
+        &settings_path,
+        r#"{"security":{"auth":{"selectedType":"oauth-personal"}},"context":{"includeDirectories":["docs"]}}"#,
+    )
+    .unwrap();
+
+    prepare_gemini_settings(&settings_path, false).unwrap();
+
+    let settings: Value = serde_json::from_slice(&fs::read(settings_path).unwrap()).unwrap();
+    assert_eq!(
+        settings["security"]["auth"]["selectedType"],
+        "oauth-personal"
+    );
+    // An unrelated `context` block does not gain an empty `fileName`.
+    assert!(settings["context"].get("fileName").is_none());
+    assert_eq!(settings["context"]["includeDirectories"][0], "docs");
+}

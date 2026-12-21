@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use tempfile::NamedTempFile;
 use warp_cli::agent::Harness;
+use warp_core::channel::ChannelState;
 use warp_errors::report_error;
 use warp_managed_secrets::ManagedSecretValue;
 use warpui::{ModelHandle, ModelSpawner};
@@ -30,6 +31,8 @@ use crate::ai::ambient_agents::AmbientAgentTaskId;
 use crate::ai::ambient_agents::task::HarnessModelConfig;
 use crate::server::server_api::ServerApi;
 use crate::server::server_api::harness_support::HarnessSupportClient;
+// Synth Warp is local-first: no Warp server means a local harness-support stand-in.
+use crate::server::server_api::local_harness_support::harness_support_client_for;
 use crate::terminal::CLIAgent;
 use crate::terminal::model::block::BlockId;
 
@@ -102,7 +105,7 @@ impl ThirdPartyHarness for GeminiHarness {
             Some(ctx) if !ctx.is_empty() => format!("{ctx}\n\n{prompt}"),
             _ => prompt.to_string(),
         };
-        let client: Arc<dyn HarnessSupportClient> = server_api;
+        let client: Arc<dyn HarnessSupportClient> = harness_support_client_for(server_api);
         Ok(Box::new(GeminiHarnessRunner::new(
             self.cli_agent().command_prefix(),
             &effective_prompt,
@@ -324,12 +327,16 @@ pub(super) fn prepare_gemini_environment_config(
 
 fn prepare_gemini_settings(settings_path: &Path, has_system_prompt: bool) -> Result<()> {
     let mut settings: GeminiSettings = read_json_file_or_default(settings_path)?;
-    settings
+    let auth = settings
         .security
         .get_or_insert_with(GeminiSecurity::default)
         .auth
-        .get_or_insert_with(GeminiAuth::default)
-        .selected_type = Some(GEMINI_API_KEY_AUTH_TYPE.to_owned());
+        .get_or_insert_with(GeminiAuth::default);
+    // Synth Warp is local-first: without a Warp server this is the user's own sign-in choice,
+    // so only default it when there is none.
+    if ChannelState::warp_cloud_enabled() || auth.selected_type.is_none() {
+        auth.selected_type = Some(GEMINI_API_KEY_AUTH_TYPE.to_owned());
+    }
 
     if has_system_prompt {
         let context = settings.context.get_or_insert_with(GeminiContext::default);
@@ -402,7 +409,7 @@ struct GeminiAuth {
 #[derive(Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct GeminiContext {
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     file_name: Vec<String>,
     #[serde(flatten)]
     extra: Map<String, Value>,
