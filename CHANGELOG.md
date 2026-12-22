@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Synth Warp are recorded here. The format follows
+All notable changes to Synth Term are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/) (pre-1.0: breaking changes bump the minor version).
 Upstream Warp changes merged into the fork are summarized, not itemized.

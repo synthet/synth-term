@@ -1,8 +1,8 @@
-# Synth Warp
+# Synth Term
 
-**Synth Warp** is a commercial-free, local-first fork of [Warp](https://github.com/warpdotdev/warp)’s open-source client.
+**Synth Term** is a commercial-free, local-first fork of [Warp](https://github.com/warpdotdev/warp)’s open-source client.
 
-Synth Warp is an independent open-source fork of Warp, originally developed by Denver Technologies, Inc. It is not affiliated with or endorsed by Warp.
+Synth Term is an independent open-source fork of Warp, originally developed by Denver Technologies, Inc. It is not affiliated with or endorsed by Warp.
 
 It keeps the terminal and local tooling, and removes billing, upgrades, credits, referrals, Warp Drive cloud sync, and hosted Warp AI/credit flows. Use external CLI agents (Claude Code, Codex, Gemini CLI, and others) or BYOK where the client supports them.
 
@@ -16,14 +16,14 @@ It keeps the terminal and local tooling, and removes billing, upgrades, credits,
 
 ## What this fork is not
 
-Warp’s server, Drive backend, and hosted agent inference are **not** in this repository and are not recreated here. Synth Warp does not unlock paid Warp cloud services against Warp’s servers.
+Warp’s server, Drive backend, and hosted agent inference are **not** in this repository and are not recreated here. Synth Term does not unlock paid Warp cloud services against Warp’s servers.
 
 ## Building
 
 ```bash
 ./script/bootstrap   # platform-specific setup
 ./script/build       # resumable compile (re-run after OOM or interrupt)
-./script/run         # build and run Synth Warp
+./script/run         # build and run Synth Term
 ./script/presubmit   # fmt, clippy, and tests
 ```
 
