@@ -4,6 +4,10 @@ Append-only. One line per wiki restructure, newest under the current month.
 Format: `- YYYY-MM-DD: <verb> — <details and paths>` (verbs: `created`, `updated`, `ingested`,
 `lint-fixed`, `reorganized`).
 
+## 2026-12
+
+- 2026-12-22: updated — macOS app icon tile (824/1024) and the files `cargo bundle` reads, in [reference/app-icons.md](reference/app-icons.md).
+
 ## 2026-11
 
 - 2026-11-27: created — Synth Term roadmap elaborated against master 0e6fd3ac: [specs/SYNTH-TERM-ROADMAP](../specs/SYNTH-TERM-ROADMAP/README.md) (spec, 37 item specs, tasks); linked from [features/planned/INDEX.md](features/planned/INDEX.md).

@@ -27,6 +27,11 @@ INSTALLER_IMAGES = ROOT / "script" / "windows" / "installer-images"
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
 PNG_SIZES = (16, 32, 48, 64, 128, 256, 512)
 CHANNELS = ("oss", "warp-oss", "local")
+# cargo-bundle builds the .icns from these; macOS needs a smaller tile (824/1024) than Windows.
+MACOS_MASTER = SOURCES / "synth-term-macos.svg"
+MACOS_DIR = ROOT / "app" / "channels" / "oss" / "icon" / "macos"
+MACOS_PNGS = {"512x512.png": 512, "512x512@2x.png": 1024}
+MACOS_TILE = 824 / 1024
 PLATE = (0x10, 0x10, 0x14)
 
 # Inno Setup wizard images, at the sizes the previous Warp bitmaps used.
@@ -141,6 +146,20 @@ def check_png(path: Path) -> None:
         check_transparent_surround(image.convert("RGBA"), str(path))
 
 
+def check_macos_png(path: Path, size: int) -> None:
+    """The tile must match Apple's grid. The 896/1024 family tile looks too big in the Dock."""
+    check_png(path)
+    with Image.open(path) as image:
+        if image.size != (size, size):
+            raise SystemExit(f"{path} is {image.size}, expected {size}x{size}")
+        alpha = image.convert("RGBA").getchannel("A")
+    left, top, right, bottom = alpha.point(lambda v: 255 if v >= 128 else 0).getbbox()
+    expected = size * MACOS_TILE
+    for extent in (right - left, bottom - top):
+        if abs(extent - expected) > 1:
+            raise SystemExit(f"{path} has a {extent} px tile, expected {expected:.0f} px")
+
+
 def save_png(path: Path, image: Image.Image) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path, format="PNG", optimize=True)
@@ -243,6 +262,9 @@ def check() -> None:
         for size in PNG_SIZES:
             check_png(out_dir / f"{size}x{size}.png")
         print(f"Verified {channel} icons under {out_dir}")
+    for name, size in MACOS_PNGS.items():
+        check_macos_png(MACOS_DIR / name, size)
+    print(f"Verified macOS icons under {MACOS_DIR}")
     for name, size in (INSTALLER_LOGO, INSTALLER_BANNER):
         with Image.open(INSTALLER_IMAGES / name) as image:
             if image.size != size:
@@ -259,6 +281,9 @@ def apply() -> None:
         frames = {size: render_svg(source_for(size), size) for size in ICO_SIZES}
         save_ico(out_dir / "icon.ico", frames, ICO_SIZES)
         print(f"Updated {channel} icons under {out_dir}")
+    for name, size in MACOS_PNGS.items():
+        save_png(MACOS_DIR / name, render_svg(MACOS_MASTER, size))
+    print(f"Updated macOS icons under {MACOS_DIR}")
     for name, size in (INSTALLER_LOGO, INSTALLER_BANNER):
         installer_image(size).save(INSTALLER_IMAGES / name, format="BMP")
     print(f"Updated installer images under {INSTALLER_IMAGES}")
