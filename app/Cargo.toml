@@ -1048,7 +1048,7 @@ copyright = "© 2025, Synth Warp contributors"
 identifier = "io.github.synthet.Warp"
 name = "Synth Warp"
 resources = ["assets/onboarding"]
-icon = ["channels/oss/icon/no-padding/512x512.png", "channels/oss/icon/no-padding/icon.ico"]
+icon = ["channels/oss/icon/macos/512x512@2x.png", "channels/oss/icon/macos/512x512.png"]
 short_description = "Commercial-free, local-first fork of the Warp terminal client."
 
 [package.metadata.bundle.bin.stable]

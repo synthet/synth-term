@@ -8,6 +8,7 @@ logo, and shares the Synth plate with Synth Code.
 | File | Used for |
 | --- | --- |
 | [synth-term.svg](synth-term.svg) | 48 px and up, and the 1024 px preview |
+| [synth-term-macos.svg](synth-term-macos.svg) | macOS app icon: the same mark on Apple's 824/1024 tile (radius 185), scaled by 824/896 |
 | [synth-term-small-32.svg](synth-term-small-32.svg) | 24 and 32 px: frame widened to 192..832 with an 80-unit border, heavier prompt |
 | [synth-term-small-16.svg](synth-term-small-16.svg) | 16 px: frame dropped, the prompt alone on a 64-unit grid |
 

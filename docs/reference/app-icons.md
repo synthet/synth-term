@@ -28,6 +28,11 @@ There are **three independent icon systems** — changing one does not change th
 > **Glyph note.** `local`, `oss`, and `warp-oss` carry the Synth fork glyph; the rest are inherited
 > Warp brand assets, and some still have the design guideline grid baked into the raster (visible as
 > circles and diagonals on `dev` and `preview`) — see [Known issues](#known-issues).
+>
+> **Tile size.** The channel rasters use the Synth family tile: 896/1024 (87.5%) of the canvas. The
+> macOS `.app` icon uses Apple's grid, 824/1024 (80.5%), so it matches the other icons in the Dock.
+> `script/apply_branding_icons.py` renders it from `synth-term-macos.svg` into
+> `app/channels/oss/icon/macos/`, and `--check` fails if the tile has the wrong size.
 
 ## 1. Channel raster icons
 
@@ -94,8 +99,8 @@ installs `16x16 32x32 64x64 128x128 256x256 512x512` into
 **Linux — desktop entry.** `app/channels/<channel>/<bundle-id>.desktop` carries
 `Icon=<bundle-id>`, which resolves through the hicolor theme above.
 
-**Cargo packaging.** [`app/Cargo.toml:1054`](../../app/Cargo.toml) includes only the `oss` 512 PNG
-and `.ico` in the published package.
+**macOS — `.app` icon.** For `warp-oss`, the `icon` list in [`app/Cargo.toml`](../../app/Cargo.toml)
+points `cargo bundle` to the 512 and 1024 px PNGs in `app/channels/oss/icon/macos/`.
 
 ## 2. macOS adaptive icon bundles
 
