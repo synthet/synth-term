@@ -71,7 +71,7 @@ upstream line edits.
 ## Test plan
 | Platform | How |
 |---|---|
-| Windows 11 | `cargo build -p warp --release --locked --features release_bundle,gui` size compared with the candidate feature off (run on tridentx for memory) |
+| Windows 11 | `cargo build -p warp --release --locked --features release_bundle,gui` size compared with the candidate feature off (run on pc-2 for memory) |
 | macOS | `script/macos/bundle` dry run with the feature off; confirm the app starts |
 | Linux | `cargo tree` evidence; `script/linux/bundle` dry run |
 

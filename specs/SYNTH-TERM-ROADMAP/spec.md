@@ -57,9 +57,9 @@ It doesn't need a new protocol stack.
 
 ## Users and stakeholders
 
-- **The owner.** Runs Synth Term every day on Windows 11 (zephyr, tridentx) and also targets
+- **The owner.** Runs Synth Term every day on Windows 11 (pc-1, pc-2) and also targets
   macOS and Linux. Uses Claude Code, Codex and other CLI agents inside it.
-- **Agents working in this repo.** Zephyr owns the SYNTH-TERM rename/identity epic; strix holds
+- **Agents working in this repo.** pc-1 owns the SYNTH-TERM rename/identity epic; pc-3 holds
   its T-10/T-11 and the branding audit follow-ups. Every agent must know which roadmap item is
   already covered so it doesn't duplicate tickets.
 
@@ -145,7 +145,7 @@ decision. "Covered" names work that already holds part of the item.
 | [AI-04](items/AI-04.md) | P1 | 8 | Provider expansion, base URLs, model capabilities, usage | M | AI-01, AI-02 | M3 | P | `llms.rs` (server model list) |
 | [TRM-02](items/TRM-02.md) | P1 | 8 | SSH host manager, keychain, profiles, tmux reconnect | L | SEC-01, PST-01 | M3 | M | Zap `ssh_manager` (reference only) |
 | [TRM-03](items/TRM-03.md) | P1 | 8 | CLI-agent toolbelt parity, notifications, history restore | M–L | PST-02 | M3 | P | `cli_agent_sessions` events; warp-w211k |
-| [UI-03](items/UI-03.md) | P1 | 8 | Rebrand all surfaces, safe configuration migration | M–L | REL-01 | M1–M3 | P | **SYNTH-TERM T-5..T-11** (zephyr/strix) |
+| [UI-03](items/UI-03.md) | P1 | 8 | Rebrand all surfaces, safe configuration migration | M–L | REL-01 | M1–M3 | P | **SYNTH-TERM T-5..T-11** (pc-1/pc-3) |
 | [UI-04](items/UI-04.md) | P1 | 7 | Notebooks/workflows, keybindings, editor/LSP, IME, rendering | M–L | FND-03 | M3 | P (creating a notebook is gated on Drive; LSP install reaches GitHub with no offline gate) | warp-fomua, warp-3st0e |
 | [REL-02](items/REL-02.md) | P1 | 8 | Reproducible builds, signed installers/updates, isolated namespaces | L | REL-01, UI-03 | M3 | P | `.agents/specs/windows-code-signing.md`; SYNTH-TERM T-5..T-7 |
 | [AGT-06](items/AGT-06.md) | P2 | 6 | Further adapters: OpenCode, Gemini CLI, Hermes | M each | AGT-02, AGT-04 | M4 | P | `gemini.rs` (`--experimental-acp`), `pi.rs` |

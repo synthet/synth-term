@@ -18,7 +18,7 @@ observations exist; keep them apart:
 - the user report quoted in source spec §5.6: about 202 `pwsh.exe` after about 38 h, roughly
   23 MB each, root cause unconfirmed;
 - `docs/reports/windows-prompt-chip-processes-2026-10-26.md`: about 61 `pwsh.exe` still running
-  after their Warp parent had exited, on host ZEPHYR, running git and `kubectl` chip commands.
+  after their Warp parent had exited, on host pc-1, running git and `kubectl` chip commands.
 
 The source spec asks for profiling of process ownership, chip cancellation and job objects, and for
 stress and soak tests. It also requires that unrelated user processes are never killed.

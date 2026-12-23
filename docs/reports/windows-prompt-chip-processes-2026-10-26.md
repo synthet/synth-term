@@ -10,7 +10,7 @@ okf_version: 0.1
 
 # Windows prompt-chip processes (2026-10-26)
 
-Observed on Windows host ZEPHYR while Warp from this tree was installed at `C:\Program Files\Warp\warp.exe`. Task Manager showed many `pwsh.exe`, `uv.exe`, `python.exe`, and console-host processes. The console hosts are `conhost.exe`, not `cmd.exe`.
+Observed on Windows host pc-1 while Warp from this tree was installed at `C:\Program Files\Warp\warp.exe`. Task Manager showed many `pwsh.exe`, `uv.exe`, `python.exe`, and console-host processes. The console hosts are `conhost.exe`, not `cmd.exe`.
 
 ## Kubernetes chip
 

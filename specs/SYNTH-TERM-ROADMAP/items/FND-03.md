@@ -87,7 +87,7 @@ A two-layer registry. The layers are split because `warp_core` can't see app sta
 ## Test plan
 | Platform | How |
 |---|---|
-| Windows 11 | `cargo nextest run -p warp_core -E 'test(capabilit)'`; `cargo nextest run -p warp -E 'test(oss_exposure) or test(capabilit)'` on tridentx; manual walk of the palette and shortcuts panel |
+| Windows 11 | `cargo nextest run -p warp_core -E 'test(capabilit)'`; `cargo nextest run -p warp -E 'test(oss_exposure) or test(capabilit)'` on pc-2; manual walk of the palette and shortcuts panel |
 | macOS | Same nextest; app menu bar (`app/src/app_menus.rs`) walk with no server root and no remote-control URL |
 | Linux | Same nextest |
 
