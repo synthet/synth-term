@@ -103,10 +103,11 @@ A guard test must also be run, and the workspace test command skips some of them
 
 - `crates/warp_core/src/channel/state_tests.rs` compiles only without `test-util`, which building
   `warp` turns on. Run it with `cargo nextest run -p warp_core`, with no other package.
-- `app/src/tui/mod_tests.rs` needs `cargo nextest run -p warp --features tui`.
+- `app/src/tui/mod_tests.rs` needs the `tui` feature:
+  `cargo nextest run -p warp --lib --features tui -E 'test(/^tui::.*_starts?_loginless$/)'`.
 
-Filter `warp` runs to the tests named in the registry: the full `warp` suite can close open Synth
-Term windows (`warp-k7h9k`).
+Always give `-p warp` runs a filter like that one: the full `warp` suite can close open Synth Term
+windows (`warp-k7h9k`).
 
 ## When stripping a cloud surface
 

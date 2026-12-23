@@ -319,7 +319,7 @@ files = [
   "app/src/resource_center/view.rs",
   "app/src/search/slash_command_menu/static_commands/commands.rs",
 ]
-anchors = ["app/src/util/links.rs"]
+anchors = ["app/src/util/links.rs", "app/src/settings_view/features_page.rs"]
 tests = [
   "app/src/util/links_tests.rs::oss_build_does_not_surface_warp_inc_links",
   "app/src/util/links_tests.rs::oss_has_no_feedback_form",
@@ -647,13 +647,18 @@ id = "fork-version"
 summary = "About and the Windows exe report the version in the repo-root VERSION file"
 docs = "docs/technical/app-id.md"
 gate = "fork_version() in app/build.rs"
-files = ["VERSION", "app/build.rs", "app/src/settings_view/about_page.rs"]
-anchors = ["app/build.rs"]
+files = [
+  "VERSION",
+  "app/build.rs",
+  "app/src/settings_view/about_page.rs",
+  "script/windows/bundle.ps1",
+]
+anchors = ["app/build.rs", "script/windows/bundle.ps1"]
 tests = [
   "app/src/settings_view/about_page_tests.rs::about_version_fallback_is_not_placeholder",
   "app/src/settings_view/about_page_tests.rs::about_headline_matches_the_version_row",
 ]
-reapply = "Use fork_version() instead of CARGO_PKG_VERSION in build.rs; leave app/Cargo.toml at upstream's 0.1.0."
+reapply = "Use fork_version() instead of CARGO_PKG_VERSION in build.rs; leave app/Cargo.toml at upstream's 0.1.0. In bundle.ps1, pass 0.1.0 as the installer version when GIT_RELEASE_TAG is unset."
 
 [[feature]]
 id = "windows-deploy"
@@ -766,7 +771,6 @@ files = [
   "script/lint_powershell",
   "script/macos/install_build_deps",
   "script/windows/build.ps1",
-  "script/windows/bundle.ps1",
   "script/windows/test_tui_installer.ps1",
 ]
 reason = "Build and lint setup for the fork's machines and hosted runners; no effect on the app"
