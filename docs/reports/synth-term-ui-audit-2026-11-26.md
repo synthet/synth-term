@@ -21,7 +21,7 @@ This report is a **delta**. Branding strings are inventoried in
 [synth-term-branding-audit-2026-11-21.md](synth-term-branding-audit-2026-11-21.md) and gated cloud
 surfaces in [cloud-surface-audit.md](../architecture/cloud-surface-audit.md); they are only repeated
 here when the screenshots confirm they are still visible. Rename work belongs to the Synth Term rename
-epic (warp-iz9u9, zephyr); nothing here is a ticket yet.
+epic (warp-iz9u9, pc-1); nothing here is a ticket yet.
 
 Evidence key: **S** = seen in a screenshot; **C** = confirmed in source (`file:line`); **U** = seen
 but behavior on click not verified.

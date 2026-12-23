@@ -102,7 +102,7 @@ isolation is fully owned by the SYNTH-TERM rename.
 ## Test plan
 | Platform | How |
 |---|---|
-| Windows 11 | `powershell -File script/windows/bundle.ps1 -CHANNEL oss` with and without the variables; `signtool verify /pa /v`; launch on a Smart App Control-on machine (tridentx or a fresh VM) and check `Microsoft-Windows-CodeIntegrity/Operational` for no 3033/3077; `deploy.ps1 -WhatIf` identity check |
+| Windows 11 | `powershell -File script/windows/bundle.ps1 -CHANNEL oss` with and without the variables; `signtool verify /pa /v`; launch on a Smart App Control-on machine (pc-2 or a fresh VM) and check `Microsoft-Windows-CodeIntegrity/Operational` for no 3033/3077; `deploy.ps1 -WhatIf` identity check |
 | macOS | `spctl -a -vv` and `xcrun stapler validate` on the bundle (if a Developer ID exists) |
 | Linux | `gpg --verify` on the package signature; `sha256sum -c SHA256SUMS` |
 

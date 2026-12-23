@@ -130,7 +130,7 @@ consumes the `Ask` decision defined here. No SEC-01 task depends on AGT or UI ta
 ## Test plan
 | Platform | How |
 |---|---|
-| Windows 11 | `cargo nextest run -p warpui_extras -E 'test(secure_storage)'`; `cargo nextest run -p warp -E 'test(acp::policy) or test(trust) or test(sentinel)'` on tridentx with `app/src/ai/agent_sdk/driver/harness/acp/testdata/fake_agent.mjs` sending Execute/Other/Unknown permission requests; DPAPI file under `state_dir()` checked |
+| Windows 11 | `cargo nextest run -p warpui_extras -E 'test(secure_storage)'`; `cargo nextest run -p warp -E 'test(acp::policy) or test(trust) or test(sentinel)'` on pc-2 with `app/src/ai/agent_sdk/driver/harness/acp/testdata/fake_agent.mjs` sending Execute/Other/Unknown permission requests; DPAPI file under `state_dir()` checked |
 | macOS | Keychain locked: expect a `Unavailable` state, not a silent drop; same nextest |
 | Linux | Secret Service absent (no D-Bus session): expect the fallback opt-in prompt state; `linux_tests.rs` updated for the new fallback |
 

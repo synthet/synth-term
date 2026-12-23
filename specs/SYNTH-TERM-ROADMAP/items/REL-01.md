@@ -21,7 +21,7 @@ Consolidated spec §5.7 asks for:
 - CI on Windows, macOS and Linux;
 - upstream security fixes assessed even in fork-owned code.
 
-Most of the fork-maintenance part is the SYNTH-TERM epic (zephyr). What remains here is three things:
+Most of the fork-maintenance part is the SYNTH-TERM epic (pc-1). What remains here is three things:
 the license/supply-chain gate, the honest cross-platform test baseline, and the provenance and
 security-review rule for upstream syncs.
 
@@ -35,7 +35,7 @@ security-review rule for upstream syncs.
 | Exists | (landed) CI fmt/deny fix (warp-ckxfj, merged as `081315e7` via PR #17) | `deny.toml` |
 | Exists | Legal notice and non-affiliation (warp-q43z0, in review) | `legal/synth-warp-notice.md` |
 | Exists | Upstream sync reports with accepted failures; last merge `a2fa9ec4` (upstream `abb3fe33`, 2026-11-06) | `docs/reports/upstream-sync-2026-10-18.md`; `.claude/skills/sync-upstream-fork/SKILL.md` |
-| Missing | (missing on master) Fork registry, boundary guard, `script/fork-check`, `fork/upstream.toml` pin and sync report (SYNTH-TERM T-1..T-4). The three registry branches (`feat/fork-feature-registry`, `feat/agent-page-trim`, `feat/fork-guard-tests`) are **not in this checkout**: no local or remote ref, and commits `dad71a24` / `1dcb4a22` / `a4251ec8` are absent here. Memory says they were verified on tridentx | `script/presubmit` exists, `script/fork-check` doesn't |
+| Missing | (missing on master) Fork registry, boundary guard, `script/fork-check`, `fork/upstream.toml` pin and sync report (SYNTH-TERM T-1..T-4). The three registry branches (`feat/fork-feature-registry`, `feat/agent-page-trim`, `feat/fork-guard-tests`) are **not in this checkout**: no local or remote ref, and commits `dad71a24` / `1dcb4a22` / `a4251ec8` are absent here. Memory says they were verified on pc-2 | `script/presubmit` exists, `script/fork-check` doesn't |
 | Missing | Merge rules: `.gitattributes` has only LFS lines and `merge=union` for `.agent-flow/tickets.jsonl`; rerere isn't enabled | `.gitattributes` |
 | Missing | Patch provenance record for imported third-party or fork patches | — |
 
@@ -44,7 +44,7 @@ security-review rule for upstream syncs.
    report, and frozen specs. Don't re-plan them. Release compliance is T-13 and has landed.
 2. **Supply-chain gate.** Run the full `cargo deny check` (licenses, advisories, bans, sources) from
    `script/presubmit` only. Advisories need a network fetch of the advisory DB, and SYNTH-TERM T-2
-   defines `script/fork-check` as network-free and zephyr-owned, so it is not added there. The
+   defines `script/fork-check` as network-free and pc-1-owned, so it is not added there. The
    SYNTH-TERM non-goal "no new GitHub workflows" means CI at most *calls* the same command in the
    existing `general-lint` job (owner accepted). Narrow `[sources] allow-org` to the explicit warpdotdev repos the lockfile
    uses (owner accepted). Add `docs/reports/license-inventory-<date>.md` with:
@@ -54,7 +54,7 @@ security-review rule for upstream syncs.
    This is an engineering gate, not legal advice.
 3. **Honest cross-platform baseline.** Add `docs/reports/test-baseline-<date>.md`, in the shape of
    `upstream-sync-2026-10-18.md`. Record the nextest totals per OS at a pinned commit: Linux from CI,
-   Windows on tridentx (zephyr runs out of memory building the `warp` test crate), macOS from a
+   Windows on pc-2 (pc-1 runs out of memory building the `warp` test crate), macOS from a
    `workflow_dispatch` run if runners are available. Add the accepted-failure list and the tested OS
    versions and architectures. Release notes cite this file; no support claim rests on compilation
    alone.
@@ -98,7 +98,7 @@ security-review rule for upstream syncs.
 ## Test plan
 | Platform | How |
 |---|---|
-| Windows 11 | `bash script/presubmit` (Git Bash) with a deliberately yanked or advisory crate fixture, expecting non-zero; baseline nextest on tridentx: `cargo nextest run --no-fail-fast --workspace --exclude command-signatures-v2 --locked` |
+| Windows 11 | `bash script/presubmit` (Git Bash) with a deliberately yanked or advisory crate fixture, expecting non-zero; baseline nextest on pc-2: `cargo nextest run --no-fail-fast --workspace --exclude command-signatures-v2 --locked` |
 | macOS | `workflow_dispatch` run of `ci.yml` (if runners are assigned); otherwise recorded as "not tested" |
 | Linux | CI `general-lint` calls the same script; `cargo deny check` locally |
 

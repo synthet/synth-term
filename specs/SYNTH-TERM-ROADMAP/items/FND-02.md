@@ -99,7 +99,7 @@ root on every release build.
 ## Test plan
 | Platform | How |
 |---|---|
-| Windows 11 | `cargo nextest run -p http_client -p warp_server_client`; `cargo nextest run -p warp_core -E 'test(service_policy) or test(filter_unsupported)'`; installed build: 30 min idle with `netstat -ano` filtered on the app PID, expecting no `192.0.2.0:9` SYN_SENT (heavy `warp` tests run on tridentx) |
+| Windows 11 | `cargo nextest run -p http_client -p warp_server_client`; `cargo nextest run -p warp_core -E 'test(service_policy) or test(filter_unsupported)'`; installed build: 30 min idle with `netstat -ano` filtered on the app PID, expecting no `192.0.2.0:9` SYN_SENT (heavy `warp` tests run on pc-2) |
 | macOS | Same nextest set; Little Snitch or `nettop -p <pid>` during the warp-qn1be walk |
 | Linux | Same nextest set; `ss -tnp` plus a DNS sinkhole for `*.warp.dev` during first launch |
 

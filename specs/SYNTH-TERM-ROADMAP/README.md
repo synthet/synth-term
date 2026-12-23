@@ -28,7 +28,7 @@ Elaborated from `synth-term-consolidated-spec-2026-11-26.md` against `master` at
 | Existing work | Where it is | Roadmap items |
 |---|---|---|
 | Local-first cleanup epic `warp-8jj9z` (11 tickets) | local agent-flow; spec in `specs/LOCAL-FIRST-CLEANUP/spec.md` | FND-02 (`warp-qn1be`), FND-03, UI-02/UI-04 (`warp-j6opu` settings IA, `warp-fomua`, `warp-3st0e`), AI-01 (`warp-zh416`), INT-02 (`warp-qbc4j`) |
-| SYNTH-TERM fork hardening and rename (T-1..T-14) | the zephyr agent's tracker; spec on `origin/docs/synth-term-epic` | UI-03, REL-01, REL-02 |
+| SYNTH-TERM fork hardening and rename (T-1..T-14) | the pc-1 agent's tracker; spec on `origin/docs/synth-term-epic` | UI-03, REL-01, REL-02 |
 | `warp-mj4v3` Windows tabs survive OS shutdown | local agent-flow, review | PST-01 |
 | `warp-k7h9k` test suite kills shells in the running app | local agent-flow | TRM-01 |
 | `warp-w211k` Claude update-plugin chip | local agent-flow | TRM-03 |
