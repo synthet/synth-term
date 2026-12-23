@@ -1,4 +1,4 @@
-"""Guard tests for fork behavior that lives in shell scripts and workflows (see fork/features.toml).
+"""Tests for the fork registry check, and guards for fork behavior outside Rust (fork/features.toml).
 
 Run: python -m unittest scripts/ci/test_fork_scripts.py
 """
@@ -6,10 +6,16 @@ Run: python -m unittest scripts/ci/test_fork_scripts.py
 import re
 import shutil
 import subprocess
+import sys
+import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import check_fork_features  # noqa: E402
 
 
 def read(rel: str) -> str:
@@ -47,6 +53,58 @@ class ForkScriptTests(unittest.TestCase):
         triggers = re.search(r"^on:\n(.*?)^\S", workflow, re.S | re.M).group(1)
         names = re.findall(r"^  (\w+):", triggers, re.M)
         self.assertEqual(names, ["workflow_dispatch", "workflow_call"])
+
+    def test_oss_binaries_start_with_warp_cloud_disabled(self):
+        for rel in ("app/src/bin/oss.rs", "crates/warp_tui/src/bin/oss.rs"):
+            with self.subTest(binary=rel):
+                source = read(rel)
+                self.assertIn("server_config: WarpServerConfig::disabled(),", source)
+                self.assertIn("oz_config: OzConfig::disabled(),", source)
+
+    def test_bundles_carry_the_fork_identity(self):
+        bundles = tomllib.loads(read("app/Cargo.toml"))["package"]["metadata"]["bundle"]["bin"]
+        self.assertIn("warp-oss", bundles)
+        for name, bundle in bundles.items():
+            with self.subTest(bundle=name):
+                self.assertTrue(bundle["identifier"].startswith("io.github.synthet."))
+                self.assertTrue(bundle["name"].startswith("Synth "))
+
+
+class RegistryCheckTests(unittest.TestCase):
+    registry = {
+        "feature": [
+            {
+                "id": "kept",
+                "summary": "s",
+                "docs": "README.md",
+                "gate": "g",
+                "reapply": "r",
+                "files": ["app/src/a.rs", "app/src/b.rs"],
+            }
+        ],
+        "incidental": [{"files": ["docs/*"], "reason": "Documentation"}],
+    }
+
+    def check(self, *diverged):
+        def git(*args):
+            return list(diverged) if args[0] == "diff" else []
+
+        with mock.patch.object(check_fork_features, "git", git):
+            return check_fork_features.check(self.registry, "REF", False)
+
+    def test_all_claims_diverge(self):
+        errors, _, incidental = self.check("app/src/a.rs", "app/src/b.rs", "docs/x.md")
+        self.assertEqual(errors, [])
+        self.assertEqual(incidental, {"Documentation": ["docs/x.md"]})
+
+    def test_unclaimed_file_is_reported(self):
+        errors, _, _ = self.check("app/src/a.rs", "app/src/b.rs", "app/src/new.rs")
+        self.assertEqual(errors, ["app/src/new.rs differs from REF but no feature claims it"])
+
+    def test_claimed_file_back_to_upstream_is_reported(self):
+        errors, _, _ = self.check("app/src/a.rs")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("[kept] app/src/b.rs no longer differs from REF", errors[0])
 
 
 if __name__ == "__main__":

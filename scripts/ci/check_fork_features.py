@@ -11,8 +11,13 @@ file the fork removed:
      file; an entry without `::name` is a whole test script and must exist;
   4. each `docs` file exists, `reapply` is non-empty, and `absent` files stay deleted;
   5. with --upstream REF, every file that differs from REF is claimed by a feature's
-     `files`/`anchors`/`absent` or by an `[[incidental]]` entry. REF is the last upstream commit
-     merged into the fork; a newer one also lists upstream's own unmerged changes.
+     `files`/`anchors`/`absent` or by an `[[incidental]]` entry, and every claim still matches a
+     file that differs. A claimed file equal to REF means a merge took upstream's side of it.
+     Files that only an `[[incidental]]` entry claims are counted; --list-incidental names them.
+
+REF is compared with the working tree, so it also works before a merge is committed. Use the last
+upstream commit merged into the fork, or FETCH_HEAD while merging it; a commit that is not merged
+also lists upstream's own changes.
 
 Features with no tests are reported as unguarded; --require-tests turns that into an error.
 
@@ -62,8 +67,11 @@ def claims(patterns: list[str], rel: str) -> bool:
     )
 
 
-def check(registry: dict, upstream: str | None, require_tests: bool) -> tuple[list[str], list[str]]:
+def check(
+    registry: dict, upstream: str | None, require_tests: bool
+) -> tuple[list[str], list[str], dict[str, list[str]]]:
     errors: list[str] = []
+    incidental: dict[str, list[str]] = {}
     warnings: list[str] = []
     features = registry.get("feature", [])
     ids: set[str] = set()
@@ -118,28 +126,46 @@ def check(registry: dict, upstream: str | None, require_tests: bool) -> tuple[li
                 errors.append(f"{rel}: SYNTH-FORK({found}) names no registered feature")
 
     if upstream:
-        patterns = [
-            p
-            for f in features
-            for p in [*f.get("files", []), *f.get("anchors", []), *f.get("absent", [])]
-        ]
-        patterns += [p for entry in registry.get("incidental", []) for p in entry.get("files", [])]
-        for rel in git("diff", "--name-only", "--no-renames", upstream, "HEAD"):
-            if not claims(patterns, rel):
+        diverged = git("diff", "--name-only", "--no-renames", upstream)
+        patterns = []
+        for feature in features:
+            claimed = dict.fromkeys([*feature.get("files", []), *feature.get("anchors", [])])
+            for pattern in claimed:
+                if not any(claims([pattern], rel) for rel in diverged):
+                    errors.append(
+                        f"[{feature.get('id')}] {pattern} no longer differs from {upstream}: "
+                        "reapply the fork change, or drop the claim if it is obsolete"
+                    )
+            patterns += [*claimed, *feature.get("absent", [])]
+        for rel in diverged:
+            if claims(patterns, rel):
+                continue
+            for entry in registry.get("incidental", []):
+                if claims(entry.get("files", []), rel):
+                    incidental.setdefault(entry["reason"], []).append(rel)
+                    break
+            else:
                 errors.append(f"{rel} differs from {upstream} but no feature claims it")
 
-    return errors, warnings
+    return errors, warnings, incidental
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check fork/features.toml against the tree.")
     parser.add_argument("--upstream", help="last upstream commit merged into the fork")
+    parser.add_argument(
+        "--list-incidental", action="store_true", help="name the files only [[incidental]] claims"
+    )
     parser.add_argument("--require-tests", action="store_true", help="fail on features without tests")
     args = parser.parse_args()
 
     registry = tomllib.loads(REGISTRY.read_text(encoding="utf-8"))
-    errors, warnings = check(registry, args.upstream, args.require_tests)
+    errors, warnings, incidental = check(registry, args.upstream, args.require_tests)
 
+    for reason, files in incidental.items():
+        print(f"note: {len(files)} diverged file(s) belong to no feature: {reason}")
+        if args.list_incidental:
+            print("".join(f"  {rel}\n" for rel in files), end="")
     for w in warnings:
         print(f"warning: {w}")
     for e in errors:

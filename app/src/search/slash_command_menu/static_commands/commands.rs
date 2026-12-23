@@ -1012,6 +1012,7 @@ fn all_commands_for_all_surfaces() -> Vec<StaticCommand> {
         VOICE,
     ];
 
+    // SYNTH-FORK(warp-inc-links)
     // `/feedback` opens the upstream `warpdotdev/Warp` issue form, which the fork cannot
     // service. See `links::feedback_form_url`.
     if crate::util::links::warp_inc_links_enabled() {

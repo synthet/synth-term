@@ -5,8 +5,9 @@
 #   summary  one line, what the user sees
 #   docs     the page that explains it (path[#anchor])
 #   gate     the mechanism that keeps it in place (see docs/architecture/cloud-surface-audit.md)
-#   files    globs this feature claims; `--upstream <ref>` reports diverged files nobody claims
-#            (`*` also matches `/`)
+#   files    files this feature changes; `--upstream <ref>` reports a diverged file nobody claims and
+#            a claimed file that no longer differs. Name source files one by one: a glob (`*` also
+#            matches `/`) only fails when all of its files are back to upstream
 #   anchors  files that must contain `SYNTH-FORK(<id>)`; a merge that drops the gate drops the marker
 #   absent   upstream files the fork deletes; they must stay deleted
 #   tests    guard tests that fail if upstream behavior comes back: `path::name`, or a script path
@@ -30,14 +31,24 @@ files = [
   "script/windows/installer-images/*",
   "script/windows/windows-installer.iss",
   "resources/linux/*",
-  "app/src/bin/*.rs",
-  "crates/warp_tui/src/bin/*.rs",
+  "app/src/bin/dev.rs",
+  "app/src/bin/local.rs",
+  "app/src/bin/oss.rs",
+  "app/src/bin/preview.rs",
+  "app/src/bin/stable.rs",
+  "crates/warp_tui/src/bin/dev.rs",
+  "crates/warp_tui/src/bin/local.rs",
+  "crates/warp_tui/src/bin/oss.rs",
+  "crates/warp_tui/src/bin/preview.rs",
+  "crates/warp_tui/src/bin/stable.rs",
   "crates/warp_core/src/app_id.rs",
   "crates/warp_core/src/paths.rs",
   "app/src/util/file/external_editor/mac.rs",
   "app/src/root_view.rs",
   "app/src/pane_group/pane/get_started_view.rs",
-  "crates/onboarding/src/slides/*.rs",
+  "crates/onboarding/src/slides/customize_slide.rs",
+  "crates/onboarding/src/slides/intention_slide.rs",
+  "crates/onboarding/src/slides/intro_slide.rs",
   "app/src/settings_view/about_page.rs",
   "app/src/workspace/view/build_plan_migration_modal.rs",
 ]
@@ -45,12 +56,14 @@ anchors = [
   "crates/warp_core/src/paths.rs",
   "app/src/settings_view/about_page.rs",
   "script/windows/windows-installer.iss",
+  "app/Cargo.toml",
 ]
 tests = [
   "crates/warp_core/src/app_id_tests.rs::test_parse_app_id_with_dotted_application_name",
   "app/src/settings_view/about_page_tests.rs::license_urls_point_at_synth_warp_repo",
   "app/src/settings_view/about_page_tests.rs::about_page_names_synth_term_and_keeps_upstream_copyright",
   "app/src/settings_view/about_page_tests.rs::about_page_logos_are_bundled_and_not_the_warp_mark",
+  "scripts/ci/test_fork_scripts.py::test_bundles_carry_the_fork_identity",
 ]
 reapply = "Keep `Channel::Oss => AppId::new(\"io\", \"github\", \"synthet.Warp\")` in paths.rs and the same AppId in app/src/bin/oss.rs; user-visible product strings say \"Synth Term\"; regenerate icons with script/apply_branding_icons.py."
 
@@ -62,15 +75,20 @@ gate = "WarpServerConfig::disabled(), is_disabled_root_url(), should_block_hoste
 files = [
   "crates/warp_server_client/src/graphql_helpers.rs",
   "crates/http_client/src/lib.rs",
+  "app/src/bin/oss.rs",
+  "crates/warp_tui/src/bin/oss.rs",
 ]
 anchors = [
   "crates/warp_server_client/src/graphql_helpers.rs",
   "crates/http_client/src/lib.rs",
+  "app/src/bin/oss.rs",
+  "crates/warp_tui/src/bin/oss.rs",
 ]
 tests = [
   "crates/warp_core/src/channel/state_tests.rs::disabled_root_url_matches_only_the_blackhole_root",
   "crates/warp_core/src/channel/state_tests.rs::hosted_warp_cloud_hosts_include_app_rtc_oz_and_firebase",
   "crates/http_client/src/lib.rs::blocks_hosted_warp_hosts_when_cloud_is_disabled",
+  "scripts/ci/test_fork_scripts.py::test_oss_binaries_start_with_warp_cloud_disabled",
 ]
 reapply = "Bail before sending in send_graphql_request when is_disabled_root_url(server_root_url()); keep should_block_hosted_warp_request in the reqwest middleware."
 
@@ -106,9 +124,12 @@ gate = "warp_core::telemetry::TELEMETRY_POLICY (local_only), ChannelConfig::with
 files = [
   "crates/warp_core/src/telemetry.rs",
   "crates/warp_core/src/channel/config.rs",
-  "app/src/server/telemetry/*.rs",
-  "app/src/crash_reporting/*.rs",
-  "app/src/tracing/*.rs",
+  "app/src/server/telemetry/collector.rs",
+  "app/src/server/telemetry/mod.rs",
+  "app/src/crash_reporting/mod.rs",
+  "app/src/crash_reporting/sentry_minidump.rs",
+  "app/src/tracing/cloud_agent_auth.rs",
+  "app/src/tracing/native.rs",
   "app/src/tui/telemetry.rs",
   "app/src/settings/privacy.rs",
 ]
@@ -133,7 +154,10 @@ summary = "GUI and TUI start and stay usable without a Warp login; no sign-up pr
 docs = "docs/features/implemented/local-first.md"
 gate = "Early returns in AuthManager and the login-gate checks"
 files = [
-  "app/src/auth/*.rs",
+  "app/src/auth/auth_manager.rs",
+  "app/src/auth/auth_view_body.rs",
+  "app/src/auth/auth_view_modal.rs",
+  "app/src/auth/login_slide.rs",
   "app/src/tui/mod.rs",
   "app/src/workspace/view/left_panel.rs",
   "app/src/settings/ai.rs",
@@ -143,12 +167,16 @@ files = [
   "app/src/workspaces/user_workspaces/team_workspace_settings.rs",
   "app/src/settings_view/platform_page.rs",
 ]
-anchors = ["app/src/auth/auth_manager.rs"]
+anchors = [
+  "app/src/auth/auth_manager.rs",
+  "app/src/settings/ai.rs",
+]
 tests = [
   "app/src/auth/auth_manager_tests.rs::local_only_signup_and_login_gated_features_emit_no_auth_events",
   "app/src/root_view_tests.rs::post_onboarding_login_never_required_for_synth_warp",
   "app/src/tui/mod_tests.rs::credential_only_auth_starts_loginless",
   "app/src/tui/mod_tests.rs::missing_credentials_and_identity_start_loginless",
+  "app/src/settings/ai_tests.rs::ai_is_available_without_a_warp_account",
 ]
 reapply = "AuthManager never opens the login/sign-up modal; AISettings::is_any_ai_enabled does not require is_logged_in."
 
@@ -161,20 +189,33 @@ files = [
   "app/src/ai/request_usage_model.rs",
   "app/src/ai/mod.rs",
   "app/src/ai/onboarding.rs",
-  "app/src/ai/blocklist/**/*.rs",
+  "app/src/ai/blocklist/agent_view/agent_input_footer/mod.rs",
+  "app/src/ai/blocklist/agent_view/agent_input_footer/toolbar_item.rs",
+  "app/src/ai/blocklist/agent_view/agent_message_bar.rs",
+  "app/src/ai/blocklist/block/view_impl/common.rs",
+  "app/src/ai/blocklist/controller.rs",
+  "app/src/ai/blocklist/prompt/prompt_alert.rs",
+  "app/src/ai/blocklist/suggested_agent_mode_workflow_modal.rs",
+  "app/src/ai/blocklist/usage/conversation_usage_view.rs",
+  "app/src/ai/blocklist/view_util.rs",
   "app/src/ai/execution_profiles/editor/mod.rs",
   "app/src/ai_assistant/requests.rs",
-  "app/src/billing/*.rs",
   "app/src/pricing/mod.rs",
   "app/src/terminal/mod.rs",
   "app/src/terminal/input.rs",
-  "app/src/terminal/input/*.rs",
+  "app/src/terminal/input/agent.rs",
+  "app/src/terminal/input/common.rs",
   "app/src/terminal/input/slash_commands/mod.rs",
+  "app/src/terminal/input/terminal_message_bar.rs",
+  "app/src/terminal/input/universal.rs",
   "app/src/terminal/enable_auto_reload_modal.rs",
   "app/src/terminal/view/action.rs",
   "app/src/terminal/view/inline_banner/prompt_suggestions.rs",
   "app/src/search/command_search/view.rs",
-  "app/src/drive/**/*.rs",
+  "app/src/drive/index.rs",
+  "app/src/drive/settings.rs",
+  "app/src/drive/workflows/ai_assist.rs",
+  "app/src/drive/workflows/modal.rs",
   "app/src/workflows/workflow_view.rs",
   "app/src/workspace/one_time_modal_model.rs",
   "app/src/workspace/view/build_plan_migration_modal.rs",
@@ -190,6 +231,7 @@ absent = [
   "app/src/ai/pricing_promotion.rs",
   "app/src/billing/shared_objects_creation_denied_body.rs",
   "app/src/billing/shared_objects_creation_denied_modal.rs",
+  "app/src/billing/mod.rs",
 ]
 anchors = ["app/src/ai/request_usage_model.rs"]
 tests = [
@@ -226,7 +268,8 @@ files = [
   "app/src/settings_view/main_page.rs",
   "app/src/settings_view/admin_actions.rs",
   "app/src/local_control/handlers/app_state.rs",
-  "crates/integration/src/test/*.rs",
+  "crates/integration/src/test/session_restoration.rs",
+  "crates/integration/src/test/settings_navigation.rs",
   "crates/integration/tests/data/restored_settings.sqlite",
 ]
 anchors = ["app/src/settings_view/mod.rs"]
@@ -241,9 +284,16 @@ gate = "ChannelState::warp_hosted_ai_enabled() in build_page; AISettings::is_act
 files = [
   "app/src/settings_view/warp_agent_page.rs",
   "app/src/settings_view/agent_profiles_page.rs",
+  "app/src/settings/ai.rs",
 ]
-anchors = ["app/src/settings_view/warp_agent_page.rs"]
-tests = ["app/src/settings_view/warp_agent_page_tests.rs::active_ai_is_not_offered_in_oss"]
+anchors = [
+  "app/src/settings_view/warp_agent_page.rs",
+  "app/src/settings/ai.rs",
+]
+tests = [
+  "app/src/settings_view/warp_agent_page_tests.rs::active_ai_is_not_offered_in_oss",
+  "app/src/settings/ai_tests.rs::warp_hosted_active_ai_stays_off_in_oss",
+]
 reapply = "Wrap each hosted category push in build_page with `if ChannelState::warp_hosted_ai_enabled()`; the section slug() stays \"Warp Agent\"."
 
 [[feature]]
@@ -294,11 +344,13 @@ files = [
   "app/src/settings_view/features_page.rs",
   "crates/warp_tui/src/handoff/model.rs",
   "crates/warp_tui/src/orchestration_model.rs",
+  "app/src/settings/ai.rs",
 ]
 anchors = [
   "app/src/uri/mod.rs",
   "app/src/ai/skills/bundled.rs",
   "app/src/ai/agent_management/view.rs",
+  "app/src/settings/ai.rs",
 ]
 tests = [
   "crates/warp_core/src/channel/state_tests.rs::oz_is_never_enabled_for_oss_even_with_an_oz_root",
@@ -306,6 +358,7 @@ tests = [
   "app/src/ai/skills/bundled_tests.rs::oz_platform_skills_follow_the_oz_skills_flag_and_local_skills_stay_active",
   "app/src/ai/agent_sdk/driver/standby_bootstrap_tests.rs::standby_command_is_rejected_when_cloud_agents_are_unavailable",
   "app/src/ai/agent_management/view_tests.rs::restored_filters_drop_saved_source_without_cloud_agents",
+  "app/src/settings/ai_tests.rs::agent_session_modes_fall_back_to_terminal_without_warp_cloud",
 ]
 reapply = "Gate every new Oz entry point on ChannelState::cloud_agents_enabled() / oz_enabled(); keep URI parsing intact, return early in handlers."
 
@@ -318,8 +371,13 @@ files = [
   "app/src/util/links.rs",
   "app/src/resource_center/view.rs",
   "app/src/search/slash_command_menu/static_commands/commands.rs",
+  "app/src/settings_view/features_page.rs",
 ]
-anchors = ["app/src/util/links.rs", "app/src/settings_view/features_page.rs"]
+anchors = [
+  "app/src/util/links.rs",
+  "app/src/settings_view/features_page.rs",
+  "app/src/search/slash_command_menu/static_commands/commands.rs",
+]
 tests = [
   "app/src/util/links_tests.rs::oss_build_does_not_surface_warp_inc_links",
   "app/src/util/links_tests.rs::oss_has_no_feedback_form",
@@ -357,7 +415,8 @@ summary = "Remote control / session sharing goes to a user-run synthet/warp-remo
 docs = "docs/guides/self-hosted-remote-control.md"
 gate = "SYNTH_WARP_REMOTE_CONTROL_URL, shared_session::self_hosted::is_enabled()"
 files = [
-  "app/src/terminal/shared_session/*.rs",
+  "app/src/terminal/shared_session/mod.rs",
+  "app/src/terminal/shared_session/self_hosted.rs",
   "app/src/terminal/shared_session/sharer/network.rs",
   "app/src/terminal/shared_session/viewer/network.rs",
   "app/src/terminal/view.rs",
@@ -380,9 +439,12 @@ docs = "docs/guides/oss-windows-runtime-warnings.md"
 gate = "crates/command/src/windows.rs Job"
 files = [
   "crates/command/Cargo.toml",
-  "crates/command/src/*.rs",
+  "crates/command/src/async.rs",
+  "crates/command/src/blocking.rs",
+  "crates/command/src/windows.rs",
   "app/src/terminal/model/session/command_executor/local_command_executor.rs",
-  "crates/warp_terminal/src/local_tty/windows/*.rs",
+  "crates/warp_terminal/src/local_tty/windows/environment.rs",
+  "crates/warp_terminal/src/local_tty/windows/mod.rs",
 ]
 anchors = ["crates/command/src/windows.rs"]
 tests = [
@@ -397,7 +459,10 @@ summary = "Git and Kubernetes prompt chips skip PowerShell startup and stop re-r
 docs = "docs/guides/oss-windows-runtime-warnings.md"
 gate = "Runtime policy in context_chips/current_prompt.rs"
 files = [
-  "app/src/context_chips/*.rs",
+  "app/src/context_chips/builtins.rs",
+  "app/src/context_chips/context_chip.rs",
+  "app/src/context_chips/current_prompt.rs",
+  "app/src/context_chips/mod.rs",
   "app/src/terminal/model/session.rs",
 ]
 anchors = ["app/src/context_chips/current_prompt.rs"]
@@ -432,7 +497,11 @@ summary = "41 bundled themes with plain, unique display names"
 docs = "docs/features/implemented/local-first.md"
 gate = "app/src/themes/bundled_themes.rs catalog"
 files = [
-  "app/src/themes/*.rs",
+  "app/src/themes/bundled_themes.rs",
+  "app/src/themes/default_themes.rs",
+  "app/src/themes/mod.rs",
+  "app/src/themes/theme.rs",
+  "app/src/themes/theme_chooser.rs",
   "app/assets/bundled/themes/*",
   "script/prepare_bundled_resources",
   "script/windows/prepare_bundled_resources.ps1",
@@ -470,7 +539,10 @@ anchors = [
   "app/src/terminal/input.rs",
   "app/src/workspace/view.rs",
 ]
-tests = ["app/src/settings/input_tests.rs::ai_command_search_hash_trigger_is_not_offered_in_oss"]
+tests = [
+  "app/src/settings/input_tests.rs::ai_command_search_hash_trigger_is_not_offered_in_oss",
+  "app/src/terminal/input_tests.rs::hash_typed_in_oss_does_not_open_ai_command_search",
+]
 reapply = "Read the setting only through is_ai_command_search_hash_trigger_enabled(); the widget's should_render and the palette toggle's with_enabled use ai_command_search_hash_trigger_offered()."
 
 [[feature]]
@@ -484,10 +556,18 @@ files = [
   "app/src/platform/windows.rs",
   "app/src/pane_group/pane/terminal_pane.rs",
   "app/src/workspace/global_actions.rs",
+  "app/src/lib.rs",
 ]
-anchors = ["app/src/system/shutdown.rs"]
+anchors = [
+  "app/src/system/shutdown.rs",
+  "app/src/lib.rs",
+  "app/src/platform/windows.rs",
+  "app/src/pane_group/pane/terminal_pane.rs",
+  "app/src/workspace/global_actions.rs",
+]
 tests = [
   "app/src/system/shutdown_tests.rs::note_session_ending_latches",
+  "app/src/workspace/global_actions_tests.rs::session_is_not_saved_while_the_os_session_is_ending",
 ]
 reapply = "Latch note_session_ending() from the Windows session-end handler; terminal_pane skips closing on shell exit and global_actions skips the session save while is_session_ending()."
 
@@ -505,16 +585,25 @@ reapply = "In cancel_all, clear task_map first, then take and abort active_task_
 
 [[feature]]
 id = "byok-needs-backend"
-summary = "Settings → Agent says provider keys are relayed by a self-hosted backend and disables the fields until SYNTH_WARP_SERVER_ROOT_URL names one"
+summary = "Settings → Agent says provider keys are relayed by a self-hosted backend and disables the fields until SYNTH_WARP_SERVER_ROOT_URL names one; new sessions start as Terminal, not Agent, without it"
 docs = "docs/architecture/synth-fork.md#byok-and-the-built-in-agent"
 gate = "byok_backend_available(), custom_inference_description_paragraphs(); apply_server_root_override() rejects Warp hosts"
-files = ["app/src/settings_view/warp_agent_page.rs", "app/src/bin/oss.rs"]
-anchors = ["app/src/settings_view/warp_agent_page.rs", "app/src/bin/oss.rs"]
+files = [
+  "app/src/settings_view/warp_agent_page.rs",
+  "app/src/bin/oss.rs",
+  "app/src/settings/ai.rs",
+]
+anchors = [
+  "app/src/settings_view/warp_agent_page.rs",
+  "app/src/bin/oss.rs",
+  "app/src/settings/ai.rs",
+]
 tests = [
   "app/src/settings_view/warp_agent_page_tests.rs::oss_custom_inference_copy_never_mentions_warp_credits_or_servers",
   "app/src/settings_view/warp_agent_page_tests.rs::provider_key_fields_require_a_backend",
   "app/src/settings_view/warp_agent_page_tests.rs::oss_unit_tests_have_no_byok_backend",
   "crates/warp_core/src/channel/state_tests.rs::warp_cloud_for_oss_requires_a_self_hosted_root",
+  "app/src/settings/ai_tests.rs::agent_session_modes_fall_back_to_terminal_without_warp_cloud",
 ]
 reapply = "Pass byok_backend_available() to provider_keys_editable() at every key editor, take the section copy from custom_inference_description_paragraphs(), and call apply_server_root_override() in oss.rs."
 
@@ -585,8 +674,14 @@ files = [
   "app/src/ai/agent_sdk/mod.rs",
   "app/src/ai/agent_sdk/driver.rs",
   "app/src/ai/agent_sdk/driver/error_classification.rs",
-  "app/src/ai/agent_sdk/driver/harness/*.rs",
   "app/src/ai/agent_sdk/driver/harness/acp/mod.rs",
+  "app/src/ai/agent_sdk/driver/harness/claude_code.rs",
+  "app/src/ai/agent_sdk/driver/harness/codex.rs",
+  "app/src/ai/agent_sdk/driver/harness/gemini.rs",
+  "app/src/ai/agent_sdk/driver/harness/mod.rs",
+  "app/src/ai/agent_sdk/driver/harness/pi.rs",
+  "app/src/ai/agent_sdk/driver/harness/skill_dirs_publish.rs",
+  "app/src/ai/agent_sdk/driver/harness/transcript_persistence.rs",
   "app/src/ai/agent_sdk/driver/harness/acp/testdata/fake_agent.mjs",
   "app/src/root_view.rs",
   "app/src/server/server_api.rs",
@@ -693,7 +788,11 @@ id = "ci-manual-only"
 summary = "CI starts by hand on GitHub-hosted runners, and Warp Inc.'s release and automation workflows are gone"
 docs = ".github/workflows/README.md"
 gate = "`on:` in ci.yml has only workflow_dispatch and workflow_call"
-files = [".github/*"]
+files = [
+  ".github/actions/prepare_environment/action.yml",
+  ".github/workflows/README.md",
+  ".github/workflows/ci.yml",
+]
 absent = [
   ".github/scripts/stale-requested-changes-prs.js",
   ".github/workflows/changelog_draft.yml",
@@ -751,7 +850,31 @@ files = [
   "AGENTS.md",
   "CLAUDE.md",
   "evals/*",
-  "scripts/*",
+  "scripts/agent-memory/*",
+  "scripts/agent_memory/*",
+  "scripts/agent_policy/*",
+  "scripts/skill_harness/*",
+  "scripts/ci/check_agent_frontmatter.py",
+  "scripts/ci/check_fork_boundary.py",
+  "scripts/ci/check_fork_features.py",
+  "scripts/ci/check_mcp_config.py",
+  "scripts/ci/check_secrets.py",
+  "scripts/ci/okf_lint_changed.py",
+  "scripts/ci/secret_detection.py",
+  "scripts/ci/test_fork_scripts.py",
+  "scripts/detect_commands.py",
+  "scripts/generate_agent_asset_inventory.py",
+  "scripts/generate_cli_skills.py",
+  "scripts/generate_project_boilerplate.py",
+  "scripts/migrate_agent_frontmatter.py",
+  "scripts/okf_bundle.py",
+  "scripts/okf_lint.py",
+  "scripts/run_agent_eval_fixtures.py",
+  "scripts/sync_assistant_trees.py",
+  "scripts/validate_cli_skills.py",
+  "scripts/wiki_lint.py",
+  "scripts/wiki_lint_scan.py",
+  "scripts/ci/test_fork_scripts.py",
 ]
 reason = "Agent scaffold, ticket tracker and repo tooling"
 

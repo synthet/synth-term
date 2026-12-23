@@ -13,6 +13,7 @@ fn main() -> Result<()> {
         ChannelConfig {
             app_id: AppId::new("io", "github", "synthet.Warp"),
             logfile_name: "warp-oss.log".into(),
+            // SYNTH-FORK(server-disabled-root)
             server_config: WarpServerConfig::disabled(),
             oz_config: OzConfig::disabled(),
             telemetry_config: None,

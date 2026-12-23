@@ -133,8 +133,10 @@ proven unreachable in OSS.
 
 `check_fork_features.py` reads `fork/features.toml`. For every error it names the feature ID; that
 entry's `reapply` field is the recipe, and its `SYNTH-FORK(<id>)` marker shows where the gate
-lived. `--upstream` also lists files the fork diverges on that no feature claims. Assign each
-to a feature (or `[[incidental]]` with a reason) instead of ignoring it.
+lived. `--upstream` compares the working tree, so run it on the resolved merge before committing.
+It also lists files the fork diverges on that no feature claims, and claimed files that no longer
+differ because the merge took upstream's side. Assign each new file to a feature (or
+`[[incidental]]` with a reason) and reapply each lost one instead of ignoring it.
 
 ### 5. Verify, and never claim more than you ran
 

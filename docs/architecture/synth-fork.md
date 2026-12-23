@@ -92,7 +92,7 @@ Two scripts enforce it. Run both after every fork change and in the
 
 | Script | Fails when |
 |---|---|
-| `python -I scripts/ci/check_fork_features.py` | a marker, guard test or docs page is missing, a deleted file is back, or a marker names an unknown ID. `--upstream <last merged upstream commit>` also lists every diverged file no feature claims; `--require-tests` fails on unguarded features |
+| `python -I scripts/ci/check_fork_features.py` | a marker, guard test or docs page is missing, a deleted file is back, or a marker names an unknown ID. `--upstream <last merged upstream commit>` also lists every diverged file no feature claims and every claimed file a merge returned to upstream, and counts the files only `[[incidental]]` entries claim (`--list-incidental` names them); `--require-tests` fails on unguarded features |
 | `python -I scripts/ci/check_fork_boundary.py` | a sign-up, upgrade, credits or Warp-feedback string literal appears that is not in the reviewed [`fork/boundary-baseline.txt`](../../fork/boundary-baseline.txt) |
 
 A fork change is not done until it has a registry entry, a marker at its gate, and a guard test

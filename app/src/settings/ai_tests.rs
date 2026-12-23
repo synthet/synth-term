@@ -1025,3 +1025,64 @@ fn ai_autodetection_setting_can_be_toggled_on_and_off() {
         });
     });
 }
+
+#[test]
+fn ai_is_available_without_a_warp_account() {
+    App::test((), |mut app| async move {
+        initialize_settings_for_tests(&mut app);
+        app.add_singleton_model(|_| AuthStateProvider::new_logged_out_for_test());
+        app.add_singleton_model(UserWorkspaces::default_mock);
+
+        AISettings::handle(&app).read(&app, |settings, ctx| {
+            assert!(settings.is_any_ai_enabled(ctx));
+        });
+    });
+}
+
+#[test]
+fn warp_hosted_active_ai_stays_off_in_oss() {
+    App::test((), |mut app| async move {
+        initialize_settings_for_tests(&mut app);
+        add_ai_enablement_dependencies_for_test(&mut app);
+
+        AISettings::handle(&app).read(&app, |settings, ctx| {
+            // The stored preferences are on, so only the fork's gate keeps the features off.
+            assert!(settings.is_active_ai_enabled(ctx));
+            assert!(*settings.prompt_suggestions_enabled_internal);
+            assert!(*settings.code_suggestions_enabled_internal);
+
+            assert!(!settings.is_active_ai_offered(ctx));
+            assert!(!settings.is_prompt_suggestions_enabled(ctx));
+            assert!(!settings.is_code_suggestions_enabled(ctx));
+            assert!(!settings.is_natural_language_autosuggestions_enabled(ctx));
+            assert!(!settings.is_shared_block_title_generation_enabled(ctx));
+            assert!(!settings.is_git_operations_autogen_enabled(ctx));
+            assert!(!settings.is_intelligent_autosuggestions_enabled(ctx));
+            assert!(!settings.is_voice_input_enabled(ctx));
+        });
+    });
+}
+
+#[test]
+fn agent_session_modes_fall_back_to_terminal_without_warp_cloud() {
+    App::test((), |mut app| async move {
+        initialize_settings_for_tests(&mut app);
+        add_ai_enablement_dependencies_for_test(&mut app);
+
+        for mode in [DefaultSessionMode::Agent, DefaultSessionMode::CloudAgent] {
+            AISettings::handle(&app).update(&mut app, |settings, ctx| {
+                settings
+                    .default_session_mode_internal
+                    .set_value(mode, ctx)
+                    .unwrap();
+            });
+            AISettings::handle(&app).read(&app, |settings, ctx| {
+                assert!(settings.is_any_ai_enabled(ctx));
+                assert_eq!(
+                    settings.default_session_mode(ctx),
+                    DefaultSessionMode::Terminal
+                );
+            });
+        }
+    });
+}

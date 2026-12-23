@@ -2275,6 +2275,7 @@ impl AISettings {
     }
 
     pub fn is_any_ai_enabled(&self, app: &AppContext) -> bool {
+        // SYNTH-FORK(no-account-required)
         // Synth Warp does not gate AI on a Warp login: inference is BYOK, so the
         // credential that matters is the user's own provider key, not a warp.dev
         // account. Warp-hosted (paid) surfaces stay gated separately on
@@ -2303,7 +2304,7 @@ impl AISettings {
         match mode {
             // Terminal and TabConfig don't require AI.
             DefaultSessionMode::Terminal | DefaultSessionMode::TabConfig => mode,
-            // Agent requires AI to be enabled.
+            // SYNTH-FORK(byok-needs-backend): Agent requires AI and a backend to answer it.
             DefaultSessionMode::Agent => {
                 if self.is_any_ai_enabled(app) && ChannelState::warp_cloud_enabled() {
                     mode
@@ -2311,6 +2312,7 @@ impl AISettings {
                     DefaultSessionMode::Terminal
                 }
             }
+            // SYNTH-FORK(oz-disabled)
             // CloudAgent additionally requires Warp-hosted Oz, which Synth Warp
             // does not ship. Fall back so a stale stored value can't wedge the
             // user into a session mode that can never start.
@@ -2362,6 +2364,7 @@ impl AISettings {
             && AppExecutionMode::as_ref(app).allows_active_ai()
     }
 
+    // SYNTH-FORK(agent-page-hosted-ai-hidden)
     /// Whether the Warp-hosted "Active AI" side-features may run at all.
     ///
     /// Synth Warp is local-first: each of these is Warp-hosted inference the

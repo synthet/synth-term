@@ -11252,10 +11252,10 @@ fn hash_trigger_disabled_keeps_hash_literal_and_does_not_open_ai_command_search(
     });
 }
 
-/// With the '#' trigger left at its default (enabled), typing '#' at the start of the buffer
-/// must still open AI Command Search, preserving pre-existing behavior.
+/// AI Command Search is Warp-hosted, so in OSS a typed '#' stays literal even though the stored
+/// setting still defaults to enabled.
 #[test]
-fn hash_trigger_enabled_by_default_opens_ai_command_search() {
+fn hash_typed_in_oss_does_not_open_ai_command_search() {
     App::test((), |mut app| async move {
         initialize_app(&mut app);
 
@@ -11272,14 +11272,18 @@ fn hash_trigger_enabled_by_default_opens_ai_command_search() {
             });
         });
 
+        InputSettings::handle(&app).read(&app, |settings, _| {
+            assert!(*settings.enable_ai_command_search_hash_trigger);
+        });
         input.update(&mut app, |input, ctx| {
             input.user_insert("#", ctx);
         });
 
+        input.read(&app, |input, ctx| assert_eq!(input.buffer_text(ctx), "#"));
         assert_eq!(
             *open_count.borrow(),
-            1,
-            "AI Command Search must open on typing '#' when the trigger setting defaults to enabled"
+            0,
+            "AI Command Search must not open on typing '#' in OSS"
         );
     });
 }
