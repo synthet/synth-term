@@ -5337,6 +5337,25 @@ fn test_pin_tab_on_grouped_tab_extracts_then_pins() {
     });
 }
 
+#[test]
+fn test_palette_lists_only_local_overflow_tools() {
+    App::test((), |mut app| async move {
+        app.update(crate::workspace::add_overflow_menu_items_as_editable_binding);
+
+        app.read(|ctx| {
+            assert!(ctx.get_binding_by_name("workspace:view_logs").is_some());
+            for name in [
+                "workspace:show_invite_modal",
+                "workspace:link_to_slack",
+                "workspace:link_to_user_docs",
+                "workspace:send_feedback",
+            ] {
+                assert!(ctx.get_binding_by_name(name).is_none(), "{name}");
+            }
+        });
+    });
+}
+
 /// Regression for the tools-panel tab visibility toggles surfaced in the
 /// Appearance settings page: toggling a tab's backing setting must add/remove
 /// that tab from the tools panel live, and re-enabling Warp Drive must make it

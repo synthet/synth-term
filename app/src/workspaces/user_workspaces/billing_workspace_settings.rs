@@ -31,6 +31,7 @@ impl UserWorkspaces {
             .or_else(|| self.current_workspace_billing_metadata())
     }
 
+    // SYNTH-FORK(byok-always-allowed)
     /// Synth Warp is local-first: custom LLMs are always permitted, so no team or
     /// workspace policy can switch them off. Upstream's signature is kept so the
     /// scoped call sites are unchanged.
@@ -159,6 +160,7 @@ impl UserWorkspaces {
                 })
     }
 
+    // SYNTH-FORK(byok-always-allowed)
     /// Whether BYO API key is enabled for the current user.
     /// Synth Warp is local-first: always allow. Upstream gated this on team policy,
     /// the `SoloUserByok` flag, and a non-anonymous account; the fork drops all

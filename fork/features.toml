@@ -30,7 +30,12 @@ files = [
   "script/apply_branding_icons.py",
   "script/windows/installer-images/*",
   "script/windows/windows-installer.iss",
-  "resources/linux/*",
+  "resources/linux/arch/app/PKGBUILD.template",
+  "resources/linux/arch/cli/PKGBUILD.template",
+  "resources/linux/debian/app/control.template",
+  "resources/linux/debian/cli/control.template",
+  "resources/linux/rpm/app/warp.spec.template",
+  "resources/linux/rpm/cli/warp.spec.template",
   "app/src/bin/dev.rs",
   "app/src/bin/local.rs",
   "app/src/bin/oss.rs",
@@ -161,15 +166,15 @@ files = [
   "app/src/tui/mod.rs",
   "app/src/workspace/view/left_panel.rs",
   "app/src/settings/ai.rs",
-  "app/src/workspaces/team.rs",
-  "app/src/workspaces/workspace.rs",
-  "app/src/workspaces/user_workspaces/billing_workspace_settings.rs",
-  "app/src/workspaces/user_workspaces/team_workspace_settings.rs",
   "app/src/settings_view/platform_page.rs",
+  "app/src/root_view.rs",
+  "app/src/workspace/view.rs",
 ]
 anchors = [
   "app/src/auth/auth_manager.rs",
   "app/src/settings/ai.rs",
+  "app/src/root_view.rs",
+  "app/src/workspace/view.rs",
 ]
 tests = [
   "app/src/auth/auth_manager_tests.rs::local_only_signup_and_login_gated_features_emit_no_auth_events",
@@ -233,7 +238,10 @@ absent = [
   "app/src/billing/shared_objects_creation_denied_modal.rs",
   "app/src/billing/mod.rs",
 ]
-anchors = ["app/src/ai/request_usage_model.rs"]
+anchors = [
+  "app/src/ai/request_usage_model.rs",
+  "app/src/workspace/view.rs",
+]
 tests = [
   "app/src/ai/request_usage_model_tests.rs::test_has_any_ai_remaining_is_not_gated_by_hosted_quota",
   "app/src/ai/blocklist/prompt/prompt_alert_tests.rs::test_server_out_of_credits_maps_to_no_alert",
@@ -364,7 +372,7 @@ reapply = "Gate every new Oz entry point on ChannelState::cloud_agents_enabled()
 
 [[feature]]
 id = "warp-inc-links"
-summary = "No Warp Slack, issue tracker, docs footer or feedback form; privacy and license links point at the fork"
+summary = "No Warp Slack, issue tracker, docs footer or feedback form; the gear menu and command palette list only local tools; privacy and license links point at the fork"
 docs = "docs/architecture/cloud-surface-audit.md"
 gate = "links::warp_inc_links_enabled(), links::feedback_form_url() -> None"
 files = [
@@ -372,18 +380,23 @@ files = [
   "app/src/resource_center/view.rs",
   "app/src/search/slash_command_menu/static_commands/commands.rs",
   "app/src/settings_view/features_page.rs",
+  "app/src/workspace/view.rs",
+  "app/src/workspace/mod.rs",
 ]
 anchors = [
   "app/src/util/links.rs",
   "app/src/settings_view/features_page.rs",
   "app/src/search/slash_command_menu/static_commands/commands.rs",
+  "app/src/workspace/view.rs",
+  "app/src/workspace/mod.rs",
 ]
 tests = [
   "app/src/util/links_tests.rs::oss_build_does_not_surface_warp_inc_links",
   "app/src/util/links_tests.rs::oss_has_no_feedback_form",
   "app/src/util/links_tests.rs::oss_privacy_policy_points_at_the_fork_wiki",
+  "app/src/workspace/view_tests.rs::test_palette_lists_only_local_overflow_tools",
 ]
-reapply = "Route Warp Inc. destinations through util/links.rs and hide the entry point when warp_inc_links_enabled() is false."
+reapply = "Route Warp Inc. destinations through util/links.rs and hide the entry point when warp_inc_links_enabled() is false. Drop What's new, Documentation, Feedback, Slack, Sign up, Billing, Upgrade and Invite from the gear menu, and the matching palette bindings."
 
 [[feature]]
 id = "hosted-changelog-disabled"
@@ -411,9 +424,9 @@ reapply = "Both model refreshes in ai/llms.rs return early unless fetches_models
 
 [[feature]]
 id = "self-hosted-remote-control"
-summary = "Remote control / session sharing goes to a user-run synthet/warp-remote server, never Warp's service"
+summary = "Remote control / session sharing goes to a user-run synthet/warp-remote server, never Warp's service; SYNTH_WARP_REMOTE_CONTROL_ALL_TERMINALS shares every new terminal without link copying or close warnings"
 docs = "docs/guides/self-hosted-remote-control.md"
-gate = "SYNTH_WARP_REMOTE_CONTROL_URL, shared_session::self_hosted::is_enabled()"
+gate = "SYNTH_WARP_REMOTE_CONTROL_URL, shared_session::self_hosted::is_enabled(), share_all_terminals()"
 files = [
   "app/src/terminal/shared_session/mod.rs",
   "app/src/terminal/shared_session/self_hosted.rs",
@@ -424,13 +437,20 @@ files = [
   "app/src/terminal/local_tty/terminal_view_adaptor.rs",
   "app/src/pane_group/mod.rs",
   "app/src/ai/blocklist/agent_view/agent_input_footer/mod.rs",
+  "app/src/workspace/view.rs",
 ]
-anchors = ["app/src/terminal/shared_session/self_hosted.rs", "app/src/bin/oss.rs"]
+anchors = [
+  "app/src/terminal/shared_session/self_hosted.rs",
+  "app/src/bin/oss.rs",
+  "app/src/workspace/view.rs",
+  "app/src/terminal/view.rs",
+  "app/src/terminal/local_tty/terminal_view_adaptor.rs",
+]
 tests = [
   "app/src/terminal/shared_session/self_hosted_tests.rs::web_origin_maps_websocket_schemes_and_keeps_ports",
   "app/src/terminal/shared_session/self_hosted_tests.rs::env_flag_accepts_common_truthy_spellings_only",
 ]
-reapply = "Sharer/viewer connect with self_hosted::connect_headers(); oss.rs applies SYNTH_WARP_REMOTE_CONTROL_URL and rejects Warp hosts."
+reapply = "Sharer/viewer connect with self_hosted::connect_headers(); oss.rs applies SYNTH_WARP_REMOTE_CONTROL_URL and rejects Warp hosts. With share_all_terminals(), terminal/view.rs shares each terminal once on first bootstrap, the adaptor re-shares a lost session, and workspace/view.rs skips the link copy and the close warning."
 
 [[feature]]
 id = "windows-job-objects"
@@ -585,18 +605,20 @@ reapply = "In cancel_all, clear task_map first, then take and abort active_task_
 
 [[feature]]
 id = "byok-needs-backend"
-summary = "Settings → Agent says provider keys are relayed by a self-hosted backend and disables the fields until SYNTH_WARP_SERVER_ROOT_URL names one; new sessions start as Terminal, not Agent, without it"
+summary = "Settings → Agent says provider keys are relayed by a self-hosted backend and disables the fields until SYNTH_WARP_SERVER_ROOT_URL names one; without it new sessions start as Terminal, not Agent, and `warp agent run` refuses the built-in agent"
 docs = "docs/architecture/synth-fork.md#byok-and-the-built-in-agent"
 gate = "byok_backend_available(), custom_inference_description_paragraphs(); apply_server_root_override() rejects Warp hosts"
 files = [
   "app/src/settings_view/warp_agent_page.rs",
   "app/src/bin/oss.rs",
   "app/src/settings/ai.rs",
+  "app/src/ai/agent_sdk/mod.rs",
 ]
 anchors = [
   "app/src/settings_view/warp_agent_page.rs",
   "app/src/bin/oss.rs",
   "app/src/settings/ai.rs",
+  "app/src/ai/agent_sdk/mod.rs",
 ]
 tests = [
   "app/src/settings_view/warp_agent_page_tests.rs::oss_custom_inference_copy_never_mentions_warp_credits_or_servers",
@@ -606,6 +628,30 @@ tests = [
   "app/src/settings/ai_tests.rs::agent_session_modes_fall_back_to_terminal_without_warp_cloud",
 ]
 reapply = "Pass byok_backend_available() to provider_keys_editable() at every key editor, take the section copy from custom_inference_description_paragraphs(), and call apply_server_root_override() in oss.rs."
+
+[[feature]]
+id = "byok-always-allowed"
+summary = "A user's own provider keys and custom LLMs are always allowed, without a Warp account and whatever the plan or team policy says; custom endpoints ignore plan and team policy but still need a signed-in user"
+docs = "docs/architecture/cloud-surface-audit.md#gated-agents--agent-was-warp-agent"
+gate = "UserWorkspaces::is_byo_api_key_enabled(), are_member_byo_{keys,endpoints}_allowed(), is_custom_llm_enabled*(), and the BillingMetadata policies return constants"
+files = [
+  "app/src/workspaces/team.rs",
+  "app/src/workspaces/workspace.rs",
+  "app/src/workspaces/user_workspaces/billing_workspace_settings.rs",
+  "app/src/workspaces/user_workspaces/team_workspace_settings.rs",
+]
+anchors = [
+  "app/src/workspaces/team.rs",
+  "app/src/workspaces/workspace.rs",
+  "app/src/workspaces/user_workspaces/billing_workspace_settings.rs",
+  "app/src/workspaces/user_workspaces/team_workspace_settings.rs",
+]
+tests = [
+  "app/src/ai/request_usage_model_tests.rs::test_byo_api_key_enabled_for_anonymous_firebase_user",
+  "app/src/workspaces/user_workspaces/user_workspaces_tests.rs::test_member_team_survives_workspace_filtering",
+  "app/src/workspaces/user_workspaces/user_workspaces_tests.rs::own_keys_and_endpoints_stay_allowed_under_a_restrictive_managed_team_policy",
+]
+reapply = "Keep upstream's signatures. Return true from is_byo_api_key_enabled, is_byo_endpoint_enabled (BillingMetadata), is_custom_llm_enabled* and are_member_byo_{keys,endpoints}_allowed, and false from BillingMetadata::is_managed_byok_byoe_enabled. UserWorkspaces::is_byo_endpoint_enabled stays as upstream has it."
 
 [[feature]]
 id = "warp-drive-hidden"
@@ -874,7 +920,6 @@ files = [
   "scripts/validate_cli_skills.py",
   "scripts/wiki_lint.py",
   "scripts/wiki_lint_scan.py",
-  "scripts/ci/test_fork_scripts.py",
 ]
 reason = "Agent scaffold, ticket tracker and repo tooling"
 

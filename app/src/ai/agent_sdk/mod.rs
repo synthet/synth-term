@@ -321,6 +321,7 @@ fn run_agent(
 ) -> anyhow::Result<()> {
     match command {
         AgentCommand::Run(args) => {
+            // SYNTH-FORK(byok-needs-backend)
             if args.harness == Harness::Oz && !ChannelState::warp_cloud_enabled() {
                 return Err(anyhow::anyhow!(
                     "the built-in agent requires SYNTH_WARP_SERVER_ROOT_URL to point to a self-hosted backend"

@@ -149,6 +149,7 @@ impl Workspace {
                 .is_some_and(|m| m.email == current_user_email)
     }
 
+    // SYNTH-FORK(byok-always-allowed)
     pub fn is_custom_llm_enabled(&self) -> bool {
         true
     }
@@ -817,14 +818,17 @@ impl BillingMetadata {
         }
     }
 
+    // SYNTH-FORK(byok-always-allowed)
     pub fn is_byo_api_key_enabled(&self) -> bool {
         true
     }
 
+    // SYNTH-FORK(byok-always-allowed)
     pub fn is_byo_endpoint_enabled(&self) -> bool {
         true
     }
 
+    // SYNTH-FORK(byok-always-allowed)
     pub fn is_managed_byok_byoe_enabled(&self) -> bool {
         false
     }

@@ -201,6 +201,7 @@ impl Team {
         None // No reason found, team can be deleted
     }
 
+    // SYNTH-FORK(byok-always-allowed)
     pub fn is_custom_llm_enabled(&self) -> bool {
         true
     }

@@ -4719,6 +4719,7 @@ impl Workspace {
                     window_id,
                     session_id,
                 } => {
+                    // SYNTH-FORK(self-hosted-remote-control)
                     // Synth Warp is local-first: when every terminal is shared automatically,
                     // the server's dashboard lists them, and copying a link per new tab would
                     // keep overwriting the clipboard.
@@ -6762,6 +6763,7 @@ impl Workspace {
                 );
             }
             LeftPanelEvent::SignInRequested => {
+                // SYNTH-FORK(no-account-required)
                 // Synth Warp is local-first: never open the Warp account login modal.
             }
         }
@@ -10024,6 +10026,7 @@ impl Workspace {
             }
         }
 
+        // SYNTH-FORK(warp-inc-links)
         // Synth Warp is local-first: keep only local tools in the gear menu.
         items.extend([
             MenuItemFields::new("Settings")
@@ -12295,6 +12298,7 @@ impl Workspace {
         let should_confirm = FeatureFlag::CreatingSharedSessions.is_enabled()
             && ContextFlag::CreateSharedSession.is_enabled()
             && *SessionSettings::as_ref(ctx).should_confirm_close_session;
+        // SYNTH-FORK(self-hosted-remote-control)
         // Synth Warp is local-first: when every terminal is shared automatically, sharing is
         // the default state of a tab, not something closing it should warn about.
         should_confirm && !terminal::shared_session::self_hosted::share_all_terminals()
@@ -16545,6 +16549,7 @@ impl Workspace {
                 ctx,
             ),
             pane_group::Event::CloseSharedSessionPaneRequested { pane_id } => {
+                // SYNTH-FORK(self-hosted-remote-control)
                 // Synth Warp is local-first: see `should_confirm_close_session`.
                 if *SessionSettings::as_ref(ctx).should_confirm_close_session
                     && !terminal::shared_session::self_hosted::share_all_terminals()
@@ -21532,6 +21537,7 @@ impl Workspace {
             );
         }
 
+        // SYNTH-FORK(no-account-required)
         // Synth Warp is local-first: never show tab-bar Sign up / Sign in.
 
         let zoom_factor = WindowSettings::as_ref(ctx).zoom_level.as_zoom_factor();
@@ -24521,6 +24527,7 @@ impl TypedActionView for Workspace {
                 mode: palette_mode,
                 source,
             } => self.toggle_palette(*palette_mode, *source, ctx),
+            // SYNTH-FORK(no-billing-ui)
             // Synth Warp is commercial-free: never open hosted upgrade/pricing URLs.
             ShowUpgrade => {}
             ShowReferralSettingsPage => {}

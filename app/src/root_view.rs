@@ -631,6 +631,7 @@ fn open_launch_config(arg: &OpenLaunchConfigArg, ctx: &mut AppContext) {
 }
 
 fn requires_post_onboarding_login() -> bool {
+    // SYNTH-FORK(no-account-required)
     // Synth Warp is local-first and never gates the terminal on a Warp account.
     false
 }
@@ -1966,6 +1967,7 @@ impl RootView {
                             target: AuthOnboardingTarget::Workspace(workspace_args_box),
                         }
                     } else {
+                        // SYNTH-FORK(no-account-required)
                         // Synth Warp is local-first: open the terminal without forced login.
                         AuthOnboardingState::Terminal(workspace_args.create_workspace(ctx))
                     }
