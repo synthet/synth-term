@@ -74,6 +74,7 @@ pub fn pass_startup_args_to_existing_instance(
         args.urls.clone()
     };
 
+    // SYNTH-FORK(windows-instance-handoff)
     // The main instance takes the mutex early in startup but only opens its URI pipe once app
     // services initialize, and keeps the mutex while it shuts down. A launch that lands in either
     // window (sign-in autostart racing a session restore, a restart, a crash-recovery takeover)

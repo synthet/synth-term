@@ -367,6 +367,7 @@ impl AgentToolbarItemKind {
     }
 }
 
+// SYNTH-FORK(voice-input-chip-hidden)
 /// Whether this build can offer voice input at all. Synth Warp is commercial-free: voice is
 /// transcribed by Wispr Flow, a vendor Warp brokers on the user's behalf, so OSS builds never
 /// offer it. Mirrors the build and channel half of `AISettings::is_voice_input_enabled`.

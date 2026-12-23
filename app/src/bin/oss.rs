@@ -31,6 +31,7 @@ fn main() -> Result<()> {
     warp::run()
 }
 
+// SYNTH-FORK(byok-needs-backend)
 /// Environment variable used to point Synth Warp at a self-hosted agent backend.
 ///
 /// Synth Warp ships no inference server: BYOK provider keys and custom endpoints

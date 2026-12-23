@@ -22,6 +22,7 @@ const DISPLAY_VERSION_FALLBACK: &str = match option_env!("WARP_DISPLAY_VERSION")
     None => concat!("v", env!("CARGO_PKG_VERSION")),
 };
 
+// SYNTH-FORK(branding)
 /// Product name shown under the logo.
 const PRODUCT_NAME: &str = "Synth Term";
 

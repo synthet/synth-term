@@ -87,17 +87,17 @@ merge cannot silently undo it. Each entry has a stable `id`, the `files` it clai
 that must carry a `// SYNTH-FORK(<id>): …` comment at the gate, any upstream files it deletes
 (`absent`), the guard `tests` that assert the fork's behavior, and a `reapply` recipe.
 
-Two scripts enforce it, both in CI (`fork-guards` job) and in the
-[`sync-upstream-fork`](../../.claude/skills/sync-upstream-fork/SKILL.md) procedure:
+Two scripts enforce it. Run both after every fork change and in the
+[`sync-upstream-fork`](../../.claude/skills/sync-upstream-fork/SKILL.md) procedure; CI does not run them:
 
 | Script | Fails when |
 |---|---|
-| `python -I scripts/ci/check_fork_features.py` | a marker, guard test or docs page is missing, a deleted file is back, or a marker names an unknown ID. `--upstream FETCH_HEAD` also lists diverged Rust files no feature claims; `--require-tests` fails on unguarded features |
+| `python -I scripts/ci/check_fork_features.py` | a marker, guard test or docs page is missing, a deleted file is back, or a marker names an unknown ID. `--upstream <last merged upstream commit>` also lists every diverged file no feature claims; `--require-tests` fails on unguarded features |
 | `python -I scripts/ci/check_fork_boundary.py` | a sign-up, upgrade, credits or Warp-feedback string literal appears that is not in the reviewed [`fork/boundary-baseline.txt`](../../fork/boundary-baseline.txt) |
 
 A fork change is not done until it has a registry entry, a marker at its gate, and a guard test
 that asserts the fork's value, so a merge that takes upstream's side fails a test. Put the marker
-on the gate line itself, or prefix the existing `// Synth Warp is …:` comment there.
+on the gate line itself, or prefix the existing `// Synth Warp is …:` comment there. A bare `SYNTH-FORK:` without an ID is not checked.
 
 ## When stripping a cloud surface
 

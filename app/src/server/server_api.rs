@@ -1632,6 +1632,7 @@ impl ServerApiProvider {
 
     #[cfg_attr(target_family = "wasm", expect(dead_code))]
     pub fn get_harness_support_client(&self) -> Arc<dyn harness_support::HarnessSupportClient> {
+        // SYNTH-FORK(local-harness-runs)
         // Synth Warp is local-first: without a Warp server, harness runs use a local stand-in.
         local_harness_support::harness_support_client_for(self.server_api.clone())
     }

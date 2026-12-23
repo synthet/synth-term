@@ -5876,6 +5876,7 @@ struct CustomInferenceVisibility {
     managed_byok_byoe_enabled: bool,
 }
 
+// SYNTH-FORK(byok-needs-backend)
 /// Synth Warp is local-first: BYOK keys are request fields relayed by whatever
 /// backend `server_root_url` names (docs/architecture/synth-fork.md § BYOK), so
 /// they do nothing until a self-hosted backend is configured.

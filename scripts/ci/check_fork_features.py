@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Check fork/features.toml against the tree.
 
-Every Synth Warp fork feature is registered in fork/features.toml. This script fails when an
+Every Synth Term fork feature is registered in fork/features.toml. This script fails when an
 upstream merge (or a careless edit) drops a fork gate, deletes its guard test, or brings back a
 file the fork removed:
 
   1. each `anchors` file contains `SYNTH-FORK(<id>)`;
   2. each `SYNTH-FORK(<id>)` in the tree names a registered id;
-  3. each `tests` entry `path::fn_name` resolves to a `fn fn_name` in that file;
+  3. each `tests` entry `path::name` resolves to a Rust `fn name` or Python `def name` in that
+     file; an entry without `::name` is a whole test script and must exist;
   4. each `docs` file exists, `reapply` is non-empty, and `absent` files stay deleted;
-  5. with --upstream REF, every non-test .rs file that differs from REF is claimed by a
-     feature's `files`/`anchors` or by an `[[incidental]]` entry.
+  5. with --upstream REF, every file that differs from REF is claimed by a feature's
+     `files`/`anchors`/`absent` or by an `[[incidental]]` entry. REF is the last upstream commit
+     merged into the fork; a newer one also lists upstream's own unmerged changes.
 
 Features with no tests are reported as unguarded; --require-tests turns that into an error.
 
@@ -32,12 +34,15 @@ ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "fork" / "features.toml"
 MARKER = re.compile(r"SYNTH-FORK\(([a-z0-9-]+)\)")
 ID_SHAPE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-TEST_PATH = re.compile(r"(_tests?\.rs$|/tests/|mod_test\.rs$)")
 
 
 def git(*args: str) -> list[str]:
     out = subprocess.run(
-        ["git", *args], cwd=ROOT, check=True, capture_output=True, text=True
+        ["git", "-c", "core.quotepath=off", *args],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
     ).stdout
     return [line for line in out.splitlines() if line]
 
@@ -101,10 +106,10 @@ def check(registry: dict, upstream: str | None, require_tests: bool) -> tuple[li
             text = read(path)
             if text is None:
                 errors.append(f"{where} test file not found: {path}")
-            elif not re.search(rf"\bfn\s+{re.escape(name)}\s*[<(]", text):
+            elif name and not re.search(rf"\b(?:fn|def)\s+{re.escape(name)}\s*[<(]", text):
                 errors.append(f"{where} test `{name}` not found in {path}")
 
-    for rel in git("ls-files", "*.rs"):
+    for rel in git("ls-files", "*.rs", "script/*", ".github/*"):
         text = read(rel)
         if text is None:
             continue
@@ -119,8 +124,8 @@ def check(registry: dict, upstream: str | None, require_tests: bool) -> tuple[li
             for p in [*f.get("files", []), *f.get("anchors", []), *f.get("absent", [])]
         ]
         patterns += [p for entry in registry.get("incidental", []) for p in entry.get("files", [])]
-        for rel in git("diff", "--name-only", upstream, "HEAD", "--", "*.rs"):
-            if not TEST_PATH.search(rel) and not claims(patterns, rel):
+        for rel in git("diff", "--name-only", "--no-renames", upstream, "HEAD"):
+            if not claims(patterns, rel):
                 errors.append(f"{rel} differs from {upstream} but no feature claims it")
 
     return errors, warnings
@@ -128,7 +133,7 @@ def check(registry: dict, upstream: str | None, require_tests: bool) -> tuple[li
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check fork/features.toml against the tree.")
-    parser.add_argument("--upstream", help="upstream ref, e.g. FETCH_HEAD after fetching warpdotdev/warp")
+    parser.add_argument("--upstream", help="last upstream commit merged into the fork")
     parser.add_argument("--require-tests", action="store_true", help="fail on features without tests")
     args = parser.parse_args()
 

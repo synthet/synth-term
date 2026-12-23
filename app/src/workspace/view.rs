@@ -23897,7 +23897,7 @@ impl Workspace {
                 entry_focus: GlobalSearchEntryFocus::Results,
             });
         }
-        // SYNTH-FORK: no Drive tab without Warp cloud access. With it, upstream behaviour stays:
+        // SYNTH-FORK(warp-drive-hidden): no Drive tab without Warp cloud access. With it, upstream behaviour stays:
         // the stored preference shows the tab, locked until the user has an account.
         if *WarpDriveSettings::as_ref(ctx).enable_warp_drive
             && crate::channel::ChannelState::warp_cloud_enabled()

@@ -14,7 +14,7 @@
 #ifndef ReleaseChannel
   #define ReleaseChannel "dev"
 #endif
-; The Synth Warp OSS build is not published by Warp, so it must not claim Warp's publisher.
+; SYNTH-FORK(branding): The Synth Warp OSS build is not published by Warp, so it must not claim Warp's publisher.
 #if ReleaseChannel == "oss"
   #define MyAppPublisher "Synth Warp contributors"
   #define MyAppURL "https://github.com/synthet/warp"

@@ -1949,7 +1949,7 @@ impl RootView {
                     let should_show_pre_login_onboarding = pre_login_onboarding_enabled
                         && FeatureFlag::AgentOnboarding.is_enabled()
                         && !has_completed_local_onboarding;
-                    // Synth Warp is local-first: logged-out headless runs (`agent run --harness
+                    // SYNTH-FORK(local-harness-runs): logged-out headless runs (`agent run --harness
                     // ...` with no Warp server) reach this branch, and need a terminal, not
                     // first-launch onboarding.
                     let should_show_pre_login_onboarding = should_show_pre_login_onboarding

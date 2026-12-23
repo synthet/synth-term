@@ -1,4 +1,4 @@
-# Synth Warp fork feature registry.
+# Synth Term fork feature registry.
 #
 # Every behavior this fork adds on top of upstream warpdotdev/warp is listed here with:
 #   id       stable kebab-case ID; code sites carry `SYNTH-FORK(<id>)` in a comment
@@ -6,9 +6,10 @@
 #   docs     the page that explains it (path[#anchor])
 #   gate     the mechanism that keeps it in place (see docs/architecture/cloud-surface-audit.md)
 #   files    globs this feature claims; `--upstream <ref>` reports diverged files nobody claims
+#            (`*` also matches `/`)
 #   anchors  files that must contain `SYNTH-FORK(<id>)`; a merge that drops the gate drops the marker
 #   absent   upstream files the fork deletes; they must stay deleted
-#   tests    `path::fn_name` guard tests that fail if upstream behavior comes back
+#   tests    guard tests that fail if upstream behavior comes back: `path::name`, or a script path
 #   reapply  how to redo the change by hand when a merge takes upstream's side
 #
 # Checked by `python -I scripts/ci/check_fork_features.py`. See docs/architecture/synth-fork.md
@@ -16,11 +17,19 @@
 
 [[feature]]
 id = "branding"
-summary = "App is named Synth Warp with io.github.synthet.Warp* bundle IDs and fork-owned About/license links"
+summary = "The app is Synth Term: own icons, About page and license links; package names still say Synth Warp and bundle IDs are io.github.synthet.Warp*"
 docs = "docs/technical/app-id.md"
 gate = "Channel::Oss arms in paths.rs and the OSS bin's AppId"
 files = [
+  "app/Cargo.toml",
   "app/build.rs",
+  "app/assets/bundled/svg/warp-logo-with-*-title.svg",
+  "app/channels/*/icon/*",
+  "assets/branding/synth-term/*",
+  "script/apply_branding_icons.py",
+  "script/windows/installer-images/*",
+  "script/windows/windows-installer.iss",
+  "resources/linux/*",
   "app/src/bin/*.rs",
   "crates/warp_tui/src/bin/*.rs",
   "crates/warp_core/src/app_id.rs",
@@ -32,13 +41,18 @@ files = [
   "app/src/settings_view/about_page.rs",
   "app/src/workspace/view/build_plan_migration_modal.rs",
 ]
-anchors = ["crates/warp_core/src/paths.rs"]
+anchors = [
+  "crates/warp_core/src/paths.rs",
+  "app/src/settings_view/about_page.rs",
+  "script/windows/windows-installer.iss",
+]
 tests = [
   "crates/warp_core/src/app_id_tests.rs::test_parse_app_id_with_dotted_application_name",
   "app/src/settings_view/about_page_tests.rs::license_urls_point_at_synth_warp_repo",
-  "app/src/settings_view/about_page_tests.rs::about_version_fallback_is_not_placeholder",
+  "app/src/settings_view/about_page_tests.rs::about_page_names_synth_term_and_keeps_upstream_copyright",
+  "app/src/settings_view/about_page_tests.rs::about_page_logos_are_bundled_and_not_the_warp_mark",
 ]
-reapply = "Keep `Channel::Oss => AppId::new(\"io\", \"github\", \"synthet.Warp\")` in paths.rs and the same AppId in app/src/bin/oss.rs; user-visible product strings say \"Synth Warp\"."
+reapply = "Keep `Channel::Oss => AppId::new(\"io\", \"github\", \"synthet.Warp\")` in paths.rs and the same AppId in app/src/bin/oss.rs; user-visible product strings say \"Synth Term\"; regenerate icons with script/apply_branding_icons.py."
 
 [[feature]]
 id = "server-disabled-root"
@@ -213,6 +227,7 @@ files = [
   "app/src/settings_view/admin_actions.rs",
   "app/src/local_control/handlers/app_state.rs",
   "crates/integration/src/test/*.rs",
+  "crates/integration/tests/data/restored_settings.sqlite",
 ]
 anchors = ["app/src/settings_view/mod.rs"]
 tests = ["app/src/settings_view/mod_tests.rs::warp_cloud_account_sections_are_hidden_in_local_only_build"]
@@ -272,6 +287,7 @@ files = [
   "app/src/uri/mod.rs",
   "app/src/workspace/hoa_onboarding/hoa_onboarding_flow.rs",
   "app/src/workspace/view.rs",
+  "app/src/workspace/view/conversation_list/view.rs",
   "app/src/workspace/view/cloud_agent_capacity_modal/mod.rs",
   "app/src/workspace/view/openwarp_launch_modal/view.rs",
   "app/src/settings_view/environments_page.rs",
@@ -279,12 +295,17 @@ files = [
   "crates/warp_tui/src/handoff/model.rs",
   "crates/warp_tui/src/orchestration_model.rs",
 ]
-anchors = ["app/src/uri/mod.rs", "app/src/ai/skills/bundled.rs"]
+anchors = [
+  "app/src/uri/mod.rs",
+  "app/src/ai/skills/bundled.rs",
+  "app/src/ai/agent_management/view.rs",
+]
 tests = [
   "crates/warp_core/src/channel/state_tests.rs::oz_is_never_enabled_for_oss_even_with_an_oz_root",
   "crates/warp_core/src/channel/state_tests.rs::oss_policy_removes_oz_platform_entry_points_but_keeps_local_harnesses",
   "app/src/ai/skills/bundled_tests.rs::oz_platform_skills_follow_the_oz_skills_flag_and_local_skills_stay_active",
   "app/src/ai/agent_sdk/driver/standby_bootstrap_tests.rs::standby_command_is_rejected_when_cloud_agents_are_unavailable",
+  "app/src/ai/agent_management/view_tests.rs::restored_filters_drop_saved_source_without_cloud_agents",
 ]
 reapply = "Gate every new Oz entry point on ChannelState::cloud_agents_enabled() / oz_enabled(); keep URI parsing intact, return early in handlers."
 
@@ -358,6 +379,7 @@ summary = "Processes Warp spawns on Windows live in job objects and die with War
 docs = "docs/guides/oss-windows-runtime-warnings.md"
 gate = "crates/command/src/windows.rs Job"
 files = [
+  "crates/command/Cargo.toml",
   "crates/command/src/*.rs",
   "app/src/terminal/model/session/command_executor/local_command_executor.rs",
   "crates/warp_terminal/src/local_tty/windows/*.rs",
@@ -393,20 +415,28 @@ gate = "can_auto_install() is false on Windows"
 files = [
   "app/src/terminal/cli_agent_sessions/plugin_manager/claude.rs",
   "app/src/pane_group/pane/local_harness_launch.rs",
+  "scripts/claude-warp-hooks/*",
+  "scripts/install_claude_warp_hooks_windows.ps1",
 ]
 anchors = ["app/src/terminal/cli_agent_sessions/plugin_manager/claude.rs"]
 tests = [
   "app/src/terminal/cli_agent_sessions/plugin_manager/claude_tests.rs::can_auto_install_is_false_on_windows",
+  "app/src/terminal/cli_agent_sessions/plugin_manager/claude_tests.rs::supports_update_is_false_on_windows",
   "app/src/terminal/cli_agent_sessions/plugin_manager/claude_tests.rs::windows_user_hooks_installed_when_scripts_and_settings_present",
 ]
-reapply = "On Windows, detect the PowerShell hooks from scripts/install_claude_warp_hooks_windows.ps1 and never auto-install the bash plugin."
+reapply = "On Windows, detect the PowerShell hooks from scripts/install_claude_warp_hooks_windows.ps1 and never auto-install the bash plugin; supports_update() is false there, or the update chip never goes away."
 
 [[feature]]
 id = "bundled-themes"
 summary = "41 bundled themes with plain, unique display names"
 docs = "docs/features/implemented/local-first.md"
 gate = "app/src/themes/bundled_themes.rs catalog"
-files = ["app/src/themes/*.rs"]
+files = [
+  "app/src/themes/*.rs",
+  "app/assets/bundled/themes/*",
+  "script/prepare_bundled_resources",
+  "script/windows/prepare_bundled_resources.ps1",
+]
 anchors = ["app/src/themes/bundled_themes.rs"]
 tests = [
   "app/src/themes/bundled_themes_tests.rs::embedded_catalog_registers_unique_themes_with_plain_names",
@@ -443,18 +473,6 @@ anchors = [
 tests = ["app/src/settings/input_tests.rs::ai_command_search_hash_trigger_is_not_offered_in_oss"]
 reapply = "Read the setting only through is_ai_command_search_hash_trigger_enabled(); the widget's should_render and the palette toggle's with_enabled use ai_command_search_hash_trigger_offered()."
 
-# Diverged files that carry no feature: dead-code allows that keep stripped surfaces compiling,
-# log-level demotions, and upstream-sync fixups. Listed so `--upstream` can flag anything new.
-[[incidental]]
-files = [
-  "app/src/view_components/dropdown.rs",
-  "app/src/ui_components/tab_selector.rs",
-  "app/src/terminal/share_block_modal.rs",
-  "app/src/workspace/native_modal.rs",
-  "crates/warp_terminal/src/model/grid/resize.rs",
-]
-reason = "#[allow(dead_code)] on surfaces kept for upstream merges, log-level demotions, debug-only cfg"
-
 [[feature]]
 id = "windows-session-end-keeps-tabs"
 summary = "When Windows ends the session, dying shells don't close their panes or tabs and session saves are skipped, so all tabs restore after a reboot"
@@ -484,3 +502,271 @@ tests = [
   "crates/warp_core/src/sync_queue_tests.rs::cancel_all_cancels_running_and_queued_tasks",
 ]
 reapply = "In cancel_all, clear task_map first, then take and abort active_task_handle (fork fix from PR #17)."
+
+[[feature]]
+id = "byok-needs-backend"
+summary = "Settings → Agent says provider keys are relayed by a self-hosted backend and disables the fields until SYNTH_WARP_SERVER_ROOT_URL names one"
+docs = "docs/architecture/synth-fork.md#byok-and-the-built-in-agent"
+gate = "byok_backend_available(), custom_inference_description_paragraphs(); apply_server_root_override() rejects Warp hosts"
+files = ["app/src/settings_view/warp_agent_page.rs", "app/src/bin/oss.rs"]
+anchors = ["app/src/settings_view/warp_agent_page.rs", "app/src/bin/oss.rs"]
+tests = [
+  "app/src/settings_view/warp_agent_page_tests.rs::oss_custom_inference_copy_never_mentions_warp_credits_or_servers",
+  "app/src/settings_view/warp_agent_page_tests.rs::provider_key_fields_require_a_backend",
+  "app/src/settings_view/warp_agent_page_tests.rs::oss_unit_tests_have_no_byok_backend",
+  "crates/warp_core/src/channel/state_tests.rs::warp_cloud_for_oss_requires_a_self_hosted_root",
+]
+reapply = "Pass byok_backend_available() to provider_keys_editable() at every key editor, take the section copy from custom_inference_description_paragraphs(), and call apply_server_root_override() in oss.rs."
+
+[[feature]]
+id = "warp-drive-hidden"
+summary = "Warp Drive is absent: no tools-panel tab, toggles, search command, agent tips, plan auto-sync or onboarding chip"
+docs = "docs/architecture/cloud-surface-audit.md#gated-tools-panel-and-header-toolbar"
+gate = "WarpDriveSettings::is_warp_drive_enabled(), ChannelState::warp_cloud_enabled()"
+files = [
+  "app/src/ai/agent_tips.rs",
+  "app/src/ai/ai_document_view.rs",
+  "app/src/ai/execution_profiles/editor/ui_helpers.rs",
+  "app/src/drive/settings.rs",
+  "app/src/settings_view/appearance_page.rs",
+  "app/src/settings_view/execution_profile_view.rs",
+  "app/src/settings_view/knowledge_page.rs",
+  "app/src/workspace/mod.rs",
+  "app/src/workspace/view.rs",
+  "crates/onboarding/src/slides/customize_slide.rs",
+]
+anchors = [
+  "app/src/ai/agent_tips.rs",
+  "app/src/ai/ai_document_view.rs",
+  "app/src/ai/execution_profiles/editor/ui_helpers.rs",
+  "app/src/drive/settings.rs",
+  "app/src/settings_view/appearance_page.rs",
+  "app/src/settings_view/execution_profile_view.rs",
+  "app/src/settings_view/knowledge_page.rs",
+  "app/src/workspace/mod.rs",
+  "app/src/workspace/view.rs",
+  "crates/onboarding/src/slides/customize_slide.rs",
+]
+tests = ["app/src/workspace/view_tests.rs::test_tools_panel_has_no_warp_drive_tab_without_warp_cloud"]
+reapply = "is_warp_drive_enabled() returns false first when !warp_cloud_enabled(); each Drive entry point asks it, or warp_cloud_enabled() where the stored preference must stay visible with a backend."
+
+[[feature]]
+id = "no-team-workflows"
+summary = "The Workflows modal lists no Team Workflows; the bundled catalog, My Workflows and Repository Workflows stay"
+docs = "docs/architecture/cloud-surface-audit.md#not-gated--known-residue"
+gate = "sidebar_workflow_types(ChannelState::warp_cloud_enabled())"
+files = ["app/src/workflows/categories.rs"]
+anchors = ["app/src/workflows/categories.rs"]
+tests = [
+  "app/src/workflows/categories_tests.rs::sidebar_omits_team_workflows_without_cloud",
+  "app/src/workflows/categories_tests.rs::sidebar_lists_team_workflows_with_cloud",
+]
+reapply = "Build the sidebar list with sidebar_workflow_types() and skip Team in the up/down navigation arms without Warp cloud."
+
+[[feature]]
+id = "voice-input-chip-hidden"
+summary = "Agent toolbars offer no Voice Input chip, and saved layouts drop it"
+docs = "docs/architecture/cloud-surface-audit.md#gated-agents--agent-was-warp-agent"
+gate = "voice_input_supported() in toolbar_item.rs"
+files = ["app/src/ai/blocklist/agent_view/agent_input_footer/toolbar_item.rs"]
+anchors = ["app/src/ai/blocklist/agent_view/agent_input_footer/toolbar_item.rs"]
+tests = [
+  "app/src/ai/blocklist/agent_view/agent_input_footer/toolbar_item_tests.rs::cli_configurator_omits_voice_input_when_unsupported",
+  "app/src/ai/blocklist/agent_view/agent_input_footer/toolbar_item_tests.rs::cli_defaults_omit_voice_input_when_unsupported",
+]
+reapply = "Add VoiceInput to the available and default lists only when voice_input_supported(), and return it from the item's availability check."
+
+[[feature]]
+id = "local-harness-runs"
+summary = "`warp agent run --harness claude|codex|gemini` runs locally over PTY or ACP with no Warp server, login or Oz task"
+docs = "docs/architecture/cloud-surface-audit.md#local-third-party-harness-runs"
+gate = "is_local_only_harness(), harness::is_local_only_run(), harness_support_client_for(); AcpHarness is not in CLOUD_AGENT_FEATURES"
+files = [
+  "app/src/ai/agent_sdk/mod.rs",
+  "app/src/ai/agent_sdk/driver.rs",
+  "app/src/ai/agent_sdk/driver/error_classification.rs",
+  "app/src/ai/agent_sdk/driver/harness/*.rs",
+  "app/src/ai/agent_sdk/driver/harness/acp/mod.rs",
+  "app/src/ai/agent_sdk/driver/harness/acp/testdata/fake_agent.mjs",
+  "app/src/root_view.rs",
+  "app/src/server/server_api.rs",
+  "app/src/server/server_api/local_harness_support.rs",
+  "crates/warp_server_client/src/base_client.rs",
+]
+anchors = [
+  "app/src/ai/agent_sdk/mod.rs",
+  "app/src/ai/agent_sdk/driver.rs",
+  "app/src/root_view.rs",
+  "app/src/server/server_api.rs",
+]
+tests = [
+  "app/src/ai/agent_sdk/mod_tests.rs::local_only_harness_run_does_not_require_warp_auth",
+  "app/src/ai/agent_sdk/driver_tests.rs::local_run_ending_on_failed_turn_is_an_error",
+  "app/src/ai/agent_sdk/driver/harness/mod_tests.rs::local_only_run_leaves_out_harness_support",
+  "app/src/ai/agent_sdk/driver/harness/mod_tests.rs::uploads_skip_locally_issued_conversations",
+  "app/src/ai/agent_sdk/driver/harness/codex_tests.rs::local_only_codex_config_keeps_user_model_and_effort",
+  "app/src/ai/agent_sdk/driver/harness/gemini_tests.rs::local_only_gemini_keeps_existing_auth_selection",
+  "app/src/server/server_api/local_harness_support_tests.rs::shipped_build_selects_the_local_client",
+]
+reapply = "Skip login, team refresh, Drive sync and Oz task creation when is_local_only_harness_run(); hand out LocalHarnessSupportClient from server_api.rs; keep AcpHarness enabled for Oss."
+
+[[feature]]
+id = "windows-instance-handoff"
+summary = "A second launch on Windows retries for 10 s while the main instance starts or closes, instead of opening a second instance"
+docs = "app/src/app_services/windows/mod.rs"
+gate = "hand_off_with_retry(), ClientError::is_server_not_found()"
+files = [
+  "app/src/app_services/windows/mod.rs",
+  "app/src/app_services/windows/service_impl.rs",
+  "app/src/app_services/windows/single_instance_manager.rs",
+  "crates/ipc/src/client.rs",
+]
+anchors = ["app/src/app_services/windows/mod.rs"]
+tests = [
+  "app/src/app_services/windows/mod_tests.rs::hand_off_retries_until_the_main_instance_is_ready",
+  "app/src/app_services/windows/mod_tests.rs::hand_off_takes_over_when_the_main_instance_exits",
+  "crates/ipc/src/client_tests.rs::server_not_found_until_a_server_listens",
+]
+reapply = "Wrap forward_uri_to_sole_running_instance in hand_off_with_retry, retrying only on is_server_not_found() and rechecking the single-instance mutex between attempts."
+
+[[feature]]
+id = "login-item-follows-install"
+summary = "On Windows, a sign-in entry that points at another exe is rewritten to this install; a removed entry stays removed"
+docs = "docs/guides/windows-local-deploy.md"
+gate = "repoint_if_stale() in login_item/windows.rs"
+files = ["app/src/login_item/windows.rs"]
+anchors = ["app/src/login_item/windows.rs"]
+tests = [
+  "app/src/login_item/windows_tests.rs::repoint_updates_stale_path",
+  "app/src/login_item/windows_tests.rs::repoint_does_not_re_add_removed_entry",
+]
+reapply = "When the login item is already registered, spawn repoint_if_stale() with the current exe path."
+
+[[feature]]
+id = "fork-version"
+summary = "About and the Windows exe report the version in the repo-root VERSION file"
+docs = "docs/technical/app-id.md"
+gate = "fork_version() in app/build.rs"
+files = ["VERSION", "app/build.rs", "app/src/settings_view/about_page.rs"]
+anchors = ["app/build.rs"]
+tests = [
+  "app/src/settings_view/about_page_tests.rs::about_version_fallback_is_not_placeholder",
+  "app/src/settings_view/about_page_tests.rs::about_headline_matches_the_version_row",
+]
+reapply = "Use fork_version() instead of CARGO_PKG_VERSION in build.rs; leave app/Cargo.toml at upstream's 0.1.0."
+
+[[feature]]
+id = "windows-deploy"
+summary = "script/windows/deploy.ps1 installs the build as Synth Term beside official Warp, with licenses and a source record"
+docs = "docs/guides/windows-local-deploy.md"
+gate = "$ProductName / $RegistryKeyName in deploy.ps1, Assert-StagedCompliance and Write-SourceRecord"
+files = [
+  "legal/synth-warp-notice.md",
+  "script/windows/README.md",
+  "script/windows/deploy*",
+  "script/windows/test_deploy_compliance.ps1",
+]
+anchors = ["script/windows/deploy.ps1", "script/windows/deploy_compliance.ps1"]
+tests = ["script/windows/test_deploy_compliance.ps1"]
+reapply = "Fork-only scripts: keep the fork's version. deploy.ps1 must dot-source deploy_compliance.ps1 and never touch the official Warp folder or registry keys."
+
+[[feature]]
+id = "linux-packages-no-warp-repo"
+summary = "OSS deb and rpm packages name the fork's maintainers and don't add Warp's package repository or signing key"
+docs = "docs/architecture/synth-fork.md"
+gate = "$RELEASE_CHANNEL checks in bundle_deb and bundle_rpm"
+files = ["script/linux/bundle_deb", "script/linux/bundle_rpm"]
+anchors = ["script/linux/bundle_deb", "script/linux/bundle_rpm"]
+tests = [
+  "scripts/ci/test_fork_scripts.py::test_deb_repo_templates_are_skipped_for_oss",
+  "scripts/ci/test_fork_scripts.py::test_rpm_spec_drops_repo_setup_for_oss",
+]
+reapply = "Append the *.repo.template snippets only when $RELEASE_CHANNEL is not oss; filter the rendered rpm spec with the awk block. The templates stay as upstream has them."
+
+[[feature]]
+id = "ci-manual-only"
+summary = "CI starts by hand on GitHub-hosted runners, and Warp Inc.'s release and automation workflows are gone"
+docs = ".github/workflows/README.md"
+gate = "`on:` in ci.yml has only workflow_dispatch and workflow_call"
+files = [".github/*"]
+absent = [
+  ".github/scripts/stale-requested-changes-prs.js",
+  ".github/workflows/changelog_draft.yml",
+  ".github/workflows/check_approvals.yml",
+  ".github/workflows/create_release.yml",
+  ".github/workflows/cut_new_release_candidate.yml",
+  ".github/workflows/cut_new_releases.yml",
+  ".github/workflows/delete_release.yml",
+  ".github/workflows/docubot_reply_to_comment.yml",
+  ".github/workflows/feature_flag_cleanup.yml",
+  ".github/workflows/label_external_contributors.yml",
+  ".github/workflows/notify-docs-settings-changed.yml",
+  ".github/workflows/populate_build_cache.yml",
+  ".github/workflows/publish-agent-dev-image.yml",
+  ".github/workflows/release_configurations.json",
+  ".github/workflows/repo-sync.yml",
+  ".github/workflows/stale_requested_changes_prs.yml",
+  ".github/workflows/sync-pr-checks.yml",
+  ".github/workflows/update-dedupe-local.yml",
+  ".github/workflows/update-pr-review-local.yml",
+  ".github/workflows/update-triage-local.yml",
+]
+anchors = [".github/workflows/ci.yml"]
+tests = ["scripts/ci/test_fork_scripts.py::test_ci_does_not_start_on_its_own"]
+reapply = "Take upstream's job changes but keep the fork's `on:` block and matrices; delete workflows that serve Warp Inc.'s releases, docs or bots."
+
+# Diverged files that carry no feature: dead-code allows that keep stripped surfaces compiling,
+# log-level demotions, upstream-sync fixups, and files that don't ship. Listed so `--upstream` can
+# flag anything new.
+[[incidental]]
+files = [
+  "app/src/view_components/dropdown.rs",
+  "app/src/ui_components/tab_selector.rs",
+  "app/src/terminal/share_block_modal.rs",
+  "app/src/workspace/native_modal.rs",
+  "crates/warp_terminal/src/model/grid/resize.rs",
+]
+reason = "#[allow(dead_code)] on surfaces kept for upstream merges, log-level demotions, debug-only cfg"
+
+[[incidental]]
+files = ["*_test.rs", "*_tests.rs", "*/tests.rs", "*/tests/*.rs"]
+reason = "Tests follow the code they cover; the ones that guard a feature are listed in its `tests`"
+
+[[incidental]]
+files = [
+  ".agent/*",
+  ".agents/*",
+  ".agent-flow/*",
+  ".agent-memory/*",
+  ".claude/*",
+  ".codex/*",
+  ".cursor/*",
+  ".mcp.json",
+  "agent-policy.yaml",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "evals/*",
+  "scripts/*",
+]
+reason = "Agent scaffold, ticket tracker and repo tooling"
+
+[[incidental]]
+files = ["CHANGELOG.md", "FAQ.md", "README.md", "docs/*", "specs/*", "assets/icons/*", "fork/*"]
+reason = "Documentation, specs, icon studies and this registry"
+
+[[incidental]]
+files = [
+  ".gitattributes",
+  ".gitignore",
+  "deny.toml",
+  "env.example",
+  "requirements-dev.txt",
+  "script/build",
+  "script/build.cmd",
+  "script/lint_powershell",
+  "script/macos/install_build_deps",
+  "script/windows/build.ps1",
+  "script/windows/bundle.ps1",
+  "script/windows/test_tui_installer.ps1",
+]
+reason = "Build and lint setup for the fork's machines and hosted runners; no effect on the app"

@@ -895,6 +895,7 @@ impl warpui::Entity for AgentDriverRunner {
 
 impl warpui::SingletonEntity for AgentDriverRunner {}
 
+// SYNTH-FORK(local-harness-runs)
 /// Synth Warp is local-first: a third-party harness started from this machine with no Warp
 /// server configured runs without a Warp account, team, Drive or Oz task. The harness CLI
 /// authenticates with its own login or API key.
