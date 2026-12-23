@@ -99,6 +99,15 @@ A fork change is not done until it has a registry entry, a marker at its gate, a
 that asserts the fork's value, so a merge that takes upstream's side fails a test. Put the marker
 on the gate line itself, or prefix the existing `// Synth Warp is …:` comment there. A bare `SYNTH-FORK:` without an ID is not checked.
 
+A guard test must also be run, and the workspace test command skips some of them without saying so:
+
+- `crates/warp_core/src/channel/state_tests.rs` compiles only without `test-util`, which building
+  `warp` turns on. Run it with `cargo nextest run -p warp_core`, with no other package.
+- `app/src/tui/mod_tests.rs` needs `cargo nextest run -p warp --features tui`.
+
+Filter `warp` runs to the tests named in the registry: the full `warp` suite can close open Synth
+Term windows (`warp-k7h9k`).
+
 ## When stripping a cloud surface
 
 Keep the client compiling after billing/Drive/hosted-AI removals:
