@@ -13,6 +13,7 @@ fn main() -> Result<()> {
         ChannelConfig {
             app_id: AppId::new("io", "github", "synthet.Warp"),
             logfile_name: "warp-oss.log".into(),
+            // SYNTH-FORK(server-disabled-root)
             server_config: WarpServerConfig::disabled(),
             oz_config: OzConfig::disabled(),
             telemetry_config: None,
@@ -31,6 +32,7 @@ fn main() -> Result<()> {
     warp::run()
 }
 
+// SYNTH-FORK(byok-needs-backend)
 /// Environment variable used to point Synth Warp at a self-hosted agent backend.
 ///
 /// Synth Warp ships no inference server: BYOK provider keys and custom endpoints
@@ -59,6 +61,7 @@ fn apply_server_root_override() {
     }
 }
 
+// SYNTH-FORK(self-hosted-remote-control): Warp's hosted session sharing is never used.
 /// Environment variable pointing Synth Warp at a self-hosted remote-control server
 /// (`synth-remote-control-server`), e.g. `wss://rc.example.com`.
 ///

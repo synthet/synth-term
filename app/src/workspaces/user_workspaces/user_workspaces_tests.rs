@@ -2448,6 +2448,46 @@ fn member_byo_policy_is_unrestricted_without_the_managed_byok_entitlement() {
     })
 }
 
+/// The fork always permits a user's own keys, even where the plan grants none and a team that
+/// manages credentials centrally forbids them.
+#[test]
+fn own_keys_and_endpoints_stay_allowed_under_a_restrictive_managed_team_policy() {
+    let (_team_a, mut team_b) = two_teams_with_opposing_byo_policy();
+    let tier = &mut team_b.billing_metadata.tier;
+    assert!(
+        tier.managed_byok_byoe_policy
+            .is_some_and(|policy| policy.enabled)
+    );
+    tier.byo_api_key_policy = None;
+    tier.byo_endpoint_policy = None;
+    team_b.settings.llm_settings.enabled = false;
+    let mut workspace = workspace_for_test(&team_b);
+    workspace.settings.llm_settings.enabled = false;
+
+    assert!(!team_b.billing_metadata.is_managed_byok_byoe_enabled());
+    assert!(team_b.billing_metadata.is_byo_api_key_enabled());
+    assert!(team_b.billing_metadata.is_byo_endpoint_enabled());
+    assert!(team_b.is_custom_llm_enabled());
+    assert!(workspace.is_custom_llm_enabled());
+
+    App::test((), |mut app| async move {
+        initialize_window_team_test_app(&mut app, vec![workspace]);
+
+        let (window_id, _view) = create_test_window(&mut app);
+        UserWorkspaces::handle(&app).update(&mut app, |user_workspaces, ctx| {
+            user_workspaces.set_team_for_window(window_id, team_b.uid, ctx);
+        });
+
+        app.read(|ctx| {
+            let user_workspaces = UserWorkspaces::as_ref(ctx);
+            let scope = user_workspaces.team_context_for_window_for_test(window_id);
+            assert_eq!(scope.team_uid(), Some(team_b.uid));
+            assert!(user_workspaces.are_member_byo_keys_allowed(&scope));
+            assert!(user_workspaces.are_member_byo_endpoints_allowed(&scope));
+        });
+    })
+}
+
 fn team_with_sandboxed_denylist(team: &Team, patterns: &[&str]) -> Team {
     let mut team = team.clone();
     team.settings.sandboxed_agent.execute_commands_denylist = SplitListSetting {

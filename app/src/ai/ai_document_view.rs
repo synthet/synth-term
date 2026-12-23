@@ -642,7 +642,7 @@ impl AIDocumentView {
 
         let is_streaming = self.is_conversation_streaming(app);
 
-        // SYNTH-FORK: plans can't sync to Warp Drive without it, so show no sync control.
+        // SYNTH-FORK(warp-drive-hidden): plans can't sync to Warp Drive without it, so show no sync control.
         if !crate::drive::settings::WarpDriveSettings::is_warp_drive_enabled(app) {
             let update_plan_button = self.update_plan_button.clone();
             return (is_streaming && user_edit_status.is_dirty())

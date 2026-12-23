@@ -978,6 +978,7 @@ fn handle_terminal_view_event(
                 }
             }
             Event::Exited => {
+                // SYNTH-FORK(windows-session-end-keeps-tabs)
                 // When the OS ends the session it kills every shell at once. Closing their panes
                 // would close their tabs and rewrite the session snapshot without them; the
                 // process is about to end anyway, so keep the snapshot describing what was open.

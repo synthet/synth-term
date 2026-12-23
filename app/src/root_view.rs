@@ -631,6 +631,7 @@ fn open_launch_config(arg: &OpenLaunchConfigArg, ctx: &mut AppContext) {
 }
 
 fn requires_post_onboarding_login() -> bool {
+    // SYNTH-FORK(no-account-required)
     // Synth Warp is local-first and never gates the terminal on a Warp account.
     false
 }
@@ -1949,7 +1950,7 @@ impl RootView {
                     let should_show_pre_login_onboarding = pre_login_onboarding_enabled
                         && FeatureFlag::AgentOnboarding.is_enabled()
                         && !has_completed_local_onboarding;
-                    // Synth Warp is local-first: logged-out headless runs (`agent run --harness
+                    // SYNTH-FORK(local-harness-runs): logged-out headless runs (`agent run --harness
                     // ...` with no Warp server) reach this branch, and need a terminal, not
                     // first-launch onboarding.
                     let should_show_pre_login_onboarding = should_show_pre_login_onboarding
@@ -1966,6 +1967,7 @@ impl RootView {
                             target: AuthOnboardingTarget::Workspace(workspace_args_box),
                         }
                     } else {
+                        // SYNTH-FORK(no-account-required)
                         // Synth Warp is local-first: open the terminal without forced login.
                         AuthOnboardingState::Terminal(workspace_args.create_workspace(ctx))
                     }

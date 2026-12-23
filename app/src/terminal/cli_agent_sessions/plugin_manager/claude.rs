@@ -58,6 +58,7 @@ impl CliAgentPluginManager for ClaudeCodePluginManager {
         MINIMUM_PLUGIN_VERSION
     }
 
+    // SYNTH-FORK(claude-hooks-windows): Windows uses the fork's PowerShell hooks.
     fn can_auto_install(&self) -> bool {
         // Official plugin hooks are bash scripts. On Windows a bare `.sh` path goes
         // through ShellExecute (the `.sh` file association), which opens Git Bash /

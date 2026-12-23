@@ -125,6 +125,7 @@ impl TelemetryApi {
         path: &Path,
         settings_snapshot: PrivacySettingsSnapshot,
     ) -> Result<()> {
+        // SYNTH-FORK(telemetry-local-only): no RudderStack.
         if !TELEMETRY_POLICY.remote_export_allowed() {
             log::debug!(
                 "Skipping persisted Rudderstack flush because remote telemetry export is disabled."

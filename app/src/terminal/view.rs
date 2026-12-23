@@ -14496,6 +14496,7 @@ impl TerminalView {
                 .add_subshell_separator(subshell_info, self.model.clone(), ctx);
         }
 
+        // SYNTH-FORK(self-hosted-remote-control)
         // Synth Warp is local-first: with `SYNTH_WARP_REMOTE_CONTROL_ALL_TERMINALS`, share each
         // terminal once, on its first bootstrap, so a later subshell never re-shares a terminal
         // the user stopped sharing.

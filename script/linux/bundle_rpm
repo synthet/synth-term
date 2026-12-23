@@ -81,7 +81,7 @@ sed \
     < "$WORKSPACE_ROOT_DIR/resources/linux/rpm/$ARTIFACT/warp.spec.template" \
     > "$RPMBUILD_DIR/SPEC/warp.spec"
 
-# SYNTH-FORK: the OSS (Synth Warp) package must not install Warp's signing key or add Warp's
+# SYNTH-FORK(linux-packages-no-warp-repo): the OSS (Synth Warp) package must not install Warp's signing key or add Warp's
 # yum/zypper repository: an update could otherwise replace the fork with official Warp. Drop those
 # blocks from %post; the desktop-database refresh and the trailing `exit 0` stay.
 if [ "$RELEASE_CHANNEL" = "oss" ]; then

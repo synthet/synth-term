@@ -136,6 +136,7 @@ pub fn data_dir() -> PathBuf {
 #[cfg(any(not(target_os = "macos"), test))]
 fn gui_app_id_for_channel(channel: Channel, current_app_id: AppId) -> AppId {
     match channel {
+        // SYNTH-FORK(branding): OSS data/config dirs use the fork's bundle ID.
         Channel::Oss => AppId::new("io", "github", "synthet.Warp"),
         Channel::Stable
         | Channel::Preview

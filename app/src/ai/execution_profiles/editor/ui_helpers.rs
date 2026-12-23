@@ -618,7 +618,7 @@ pub fn render_permissions_section(
         );
     }
 
-    // SYNTH-FORK: plan auto-sync targets Warp Drive; hide it while Drive is unavailable.
+    // SYNTH-FORK(warp-drive-hidden): plan auto-sync targets Warp Drive; hide it while Drive is unavailable.
     if crate::drive::settings::WarpDriveSettings::is_warp_drive_enabled(app) {
         column.add_child(
             Container::new(render_plan_auto_sync_toggle(appearance, view, profile_data))

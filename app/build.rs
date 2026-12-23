@@ -34,6 +34,7 @@ fn git_short_hash() -> Option<String> {
     }
 }
 
+// SYNTH-FORK(fork-version): About and the exe report the fork's release, not upstream's 0.1.0.
 /// The fork's release version: the repo-root `VERSION` file, which release prep bumps.
 /// `app/Cargo.toml` keeps upstream's `0.1.0`, so its `CARGO_PKG_VERSION` is only the fallback
 /// when `VERSION` is missing or empty.

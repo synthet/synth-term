@@ -28,6 +28,7 @@ pub(super) fn maybe_register_app_as_login_item(ctx: &mut AppContext) {
             // user may have manually removed us via Settings → Apps → Startup or
             // Task Manager, and re-adding on every launch would override that.
             //
+            // SYNTH-FORK(login-item-follows-install)
             // But if our entry is still there and points at a different exe (the
             // install moved, e.g. Programs\Warp → Programs\SynthTerm), repoint it so
             // sign-in doesn't keep launching a stale copy next to this one.

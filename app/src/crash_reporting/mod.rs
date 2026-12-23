@@ -181,6 +181,7 @@ impl ToSentryTags for CrashRecoveryMetadata {
 /// Initializes the crash reporting subsystem.  Returns whether or not crash
 /// reporting is active.
 pub(crate) fn init(ctx: &mut AppContext) -> bool {
+    // SYNTH-FORK(telemetry-local-only): no Sentry.
     if !warp_core::telemetry::TELEMETRY_POLICY.remote_export_allowed() {
         log::info!("Remote crash export is disabled by policy; not initializing sentry.");
         return false;

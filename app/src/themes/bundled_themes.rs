@@ -2,6 +2,7 @@ use warp_core::ui::theme::WarpTheme;
 
 use super::theme::BundledTheme;
 
+// SYNTH-FORK(bundled-themes): embedded catalog with plain display names.
 pub(super) struct EmbeddedThemeDefinition {
     pub collection: &'static str,
     pub id: &'static str,

@@ -140,6 +140,7 @@ fn save_app(_: &(), ctx: &mut AppContext) {
         return;
     }
 
+    // SYNTH-FORK(windows-session-end-keeps-tabs)
     // Anything saved while the OS tears the session down (shells exiting, windows closing) is a
     // partial session that would overwrite the one we want to restore.
     if is_session_ending() {
@@ -268,3 +269,7 @@ fn summarize_ai_conversation(prompt: &Option<String>, ctx: &mut AppContext) {
 fn trigger_log_out(_: &(), ctx: &mut AppContext) {
     auth::log_out(ctx)
 }
+
+#[cfg(test)]
+#[path = "global_actions_tests.rs"]
+mod tests;

@@ -421,7 +421,7 @@ impl AITip for AgentTip {
                 .get_codebase_index_status_for_path(root, app)
                 .is_none();
         }
-        // SYNTH-FORK: no Warp Drive tips while Drive is unavailable (always, without Warp cloud).
+        // SYNTH-FORK(warp-drive-hidden): no Warp Drive tips while Drive is unavailable (always, without Warp cloud).
         if matches!(self.kind, AgentTipKind::WarpDrive) {
             return crate::drive::settings::WarpDriveSettings::is_warp_drive_enabled(app);
         }

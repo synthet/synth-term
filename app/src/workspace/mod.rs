@@ -1206,7 +1206,7 @@ pub fn init(app: &mut AppContext) {
                 query: None,
             },
         )
-        // SYNTH-FORK: listed only while Warp Drive is enabled and available.
+        // SYNTH-FORK(warp-drive-hidden): listed only while Warp Drive is enabled and available.
         .with_context_predicate(id!("Workspace") & id!(flags::ENABLE_WARP_DRIVE))
         .with_custom_action(CustomAction::SearchDrive),
     ]);
@@ -1627,6 +1627,7 @@ fn add_open_setting_pages_as_editable_binding(app: &mut AppContext) {
 fn add_overflow_menu_items_as_editable_binding(app: &mut AppContext) {
     use warpui::keymap::macros::*;
 
+    // SYNTH-FORK(warp-inc-links)
     // Synth Warp is local-first: keep only local overflow tools in the command palette.
     app.register_editable_bindings([
         #[cfg(not(target_family = "wasm"))]

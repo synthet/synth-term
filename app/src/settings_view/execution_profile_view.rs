@@ -385,7 +385,7 @@ impl View for ExecutionProfileView {
                             ));
                         }
 
-                        // SYNTH-FORK: only while Warp Drive is available.
+                        // SYNTH-FORK(warp-drive-hidden): only while Warp Drive is available.
                         if crate::drive::settings::WarpDriveSettings::is_warp_drive_enabled(app) {
                             permissions_column.add_child(with_standard_vertical_margin(
                                 render_bool_permission_line_with_icon(

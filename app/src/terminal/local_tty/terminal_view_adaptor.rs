@@ -1187,6 +1187,7 @@ impl TerminalManager<TerminalView> {
                     ctx,
                 );
 
+                // SYNTH-FORK(self-hosted-remote-control)
                 // Synth Warp is local-first: in share-all mode a lost session (e.g. the
                 // remote-control server restarted) is replaced instead of reported. If the
                 // server is unreachable, the new attempt fails through the usual share error.

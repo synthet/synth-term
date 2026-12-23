@@ -344,6 +344,7 @@ if ($IS_CLI) {
 }
 
 Write-Output 'Building Warp installer'
+# SYNTH-FORK(fork-version): Inno Setup needs a version when there is no release tag.
 $appVersion = if ($env:GIT_RELEASE_TAG) { $env:GIT_RELEASE_TAG } else { '0.1.0' }
 $ISCC_ARGS = @(
     "$INSTALLER_SCRIPT",

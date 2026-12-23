@@ -321,6 +321,7 @@ fn run_agent(
 ) -> anyhow::Result<()> {
     match command {
         AgentCommand::Run(args) => {
+            // SYNTH-FORK(byok-needs-backend)
             if args.harness == Harness::Oz && !ChannelState::warp_cloud_enabled() {
                 return Err(anyhow::anyhow!(
                     "the built-in agent requires SYNTH_WARP_SERVER_ROOT_URL to point to a self-hosted backend"
@@ -895,6 +896,7 @@ impl warpui::Entity for AgentDriverRunner {
 
 impl warpui::SingletonEntity for AgentDriverRunner {}
 
+// SYNTH-FORK(local-harness-runs)
 /// Synth Warp is local-first: a third-party harness started from this machine with no Warp
 /// server configured runs without a Warp account, team, Drive or Oz task. The harness CLI
 /// authenticates with its own login or API key.

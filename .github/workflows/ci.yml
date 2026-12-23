@@ -1,4 +1,5 @@
 on:
+  # SYNTH-FORK(ci-manual-only)
   # Synth Warp: started by hand only. GitHub paused Actions on this fork because of its usage,
   # so pushes and PRs do not trigger CI. The default is the lean set that fits on GitHub-hosted
   # `ubuntu-latest` / `windows-latest` runners; `full` adds macOS, Windows tests and clippy,

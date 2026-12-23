@@ -30,6 +30,7 @@ pub fn check_redirection_guard() {
     }
 }
 
+// SYNTH-FORK(windows-session-end-keeps-tabs)
 /// Asks Windows to end this process before default-level processes such as our shells and their
 /// console hosts when the session ends. Otherwise their exits can reach us first and close tabs,
 /// shrinking the saved session before we are asked to quit.

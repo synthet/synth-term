@@ -57,6 +57,7 @@ type ChipFingerprint = u64;
 ///
 /// `None` when Warp cannot read the session's files directly (remote, WSL, and MSYS2 sessions).
 /// `$KUBECONFIG` is read from Warp's environment, which local generator commands inherit.
+// SYNTH-FORK(context-chip-backoff): kubernetes chip re-runs only when these files change.
 fn kubeconfig_paths(session: &Session) -> Option<Vec<PathBuf>> {
     if !session.is_local() || session.is_wsl() || session.is_msys2() {
         return None;

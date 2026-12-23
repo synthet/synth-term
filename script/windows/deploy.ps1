@@ -38,6 +38,7 @@ if (Get-Variable -Name PSNativeCommandUseErrorActionPreference -ErrorAction Sile
     $PSNativeCommandUseErrorActionPreference = $false
 }
 
+# SYNTH-FORK(windows-deploy)
 $ProductName = 'Synth Term'
 # Must match ChannelState::app_id() for the OSS build so the taskbar and notifications attribute
 # windows to this shortcut.

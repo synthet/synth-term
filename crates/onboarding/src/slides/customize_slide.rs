@@ -313,7 +313,7 @@ impl CustomizeUISlide {
                 })),
             });
 
-            // SYNTH-FORK: no Warp Drive chip without Warp cloud access.
+            // SYNTH-FORK(warp-drive-hidden): no Warp Drive chip without Warp cloud access.
             if warp_core::channel::ChannelState::warp_cloud_enabled() {
                 chips.push(ChipSpec {
                     label: "Warp Drive",

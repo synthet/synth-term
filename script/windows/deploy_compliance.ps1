@@ -1,3 +1,4 @@
+# SYNTH-FORK(windows-deploy)
 # Release compliance for script/windows/deploy.ps1 (dot-sourced).
 # Synth Term is AGPL-3.0 (app) + MIT (warpui crates): every install must carry the licenses, the fork
 # notice and the third-party attributions, and must say which source commit it was built from.

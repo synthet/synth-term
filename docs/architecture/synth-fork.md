@@ -80,6 +80,35 @@ So the fork ungates the UI but does not fabricate a backend:
   session types, CLI commands, deeplinks, and skills stay hidden
   ([cloud-surface-audit.md § Oz platform](cloud-surface-audit.md#gated-oz-platform-entry-points)).
 
+## Fork feature registry
+
+Every fork change is registered in [`fork/features.toml`](../../fork/features.toml) so an upstream
+merge cannot silently undo it. Each entry has a stable `id`, the `files` it claims, the `anchors`
+that must carry a `// SYNTH-FORK(<id>): …` comment at the gate, any upstream files it deletes
+(`absent`), the guard `tests` that assert the fork's behavior, and a `reapply` recipe.
+
+Two scripts enforce it. Run both after every fork change and in the
+[`sync-upstream-fork`](../../.claude/skills/sync-upstream-fork/SKILL.md) procedure; CI does not run them:
+
+| Script | Fails when |
+|---|---|
+| `python -I scripts/ci/check_fork_features.py` | a marker, guard test or docs page is missing, a deleted file is back, or a marker names an unknown ID. `--upstream <last merged upstream commit>` also lists every diverged file no feature claims and every claimed file a merge returned to upstream, and counts the files only `[[incidental]]` entries claim (`--list-incidental` names them); `--require-tests` fails on unguarded features |
+| `python -I scripts/ci/check_fork_boundary.py` | a sign-up, upgrade, credits or Warp-feedback string literal appears that is not in the reviewed [`fork/boundary-baseline.txt`](../../fork/boundary-baseline.txt) |
+
+A fork change is not done until it has a registry entry, a marker at its gate, and a guard test
+that asserts the fork's value, so a merge that takes upstream's side fails a test. Put the marker
+on the gate line itself, or prefix the existing `// Synth Warp is …:` comment there. A bare `SYNTH-FORK:` without an ID is not checked.
+
+A guard test must also be run, and the workspace test command skips some of them without saying so:
+
+- `crates/warp_core/src/channel/state_tests.rs` compiles only without `test-util`, which building
+  `warp` turns on. Run it with `cargo nextest run -p warp_core`, with no other package.
+- `app/src/tui/mod_tests.rs` needs the `tui` feature:
+  `cargo nextest run -p warp --lib --features tui -E 'test(/^tui::.*_starts?_loginless$/)'`.
+
+Always give `-p warp` runs a filter like that one: the full `warp` suite can close open Synth Term
+windows (`warp-k7h9k`).
+
 ## When stripping a cloud surface
 
 Keep the client compiling after billing/Drive/hosted-AI removals:

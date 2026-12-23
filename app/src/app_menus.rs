@@ -148,7 +148,7 @@ fn make_new_app_menu(ctx: &AppContext) -> Menu {
         ))
     }
 
-    // Synth Warp is local-first: omit Warp account referral from the app menu.
+    // SYNTH-FORK(no-referrals): Synth Warp is local-first: omit Warp account referral from the app menu.
     menu_items.push(MenuItem::Separator);
 
     let preferences_menu_items = vec![

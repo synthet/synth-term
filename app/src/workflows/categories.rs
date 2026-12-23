@@ -176,6 +176,7 @@ impl WorkflowViewType {
     }
 }
 
+// SYNTH-FORK(no-team-workflows): Team Workflows need a Warp Drive team space.
 /// The workflow types listed in the modal's sidebar. Team workflows live in a Warp Drive team
 /// space, so they are listed only when a cloud backend is configured; on the OSS build the
 /// bundled catalog ("All" and the categories), My Workflows and Repository Workflows remain.

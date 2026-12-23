@@ -13,6 +13,7 @@ use crate::channel::{Channel, ChannelState};
 use crate::server::server_api::ServerApi;
 
 pub async fn get_current_changelog(server_api: Arc<ServerApi>) -> Result<Option<Changelog>> {
+    // SYNTH-FORK(hosted-changelog-disabled): no hosted changelog fetch.
     if !ChannelState::warp_cloud_enabled() {
         return Ok(None);
     }

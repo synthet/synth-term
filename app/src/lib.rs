@@ -1091,6 +1091,7 @@ fn run_internal(mut launch_mode: LaunchMode) -> Result<()> {
 
     #[cfg(windows)]
     if launch_mode.is_gui() {
+        // SYNTH-FORK(windows-session-end-keeps-tabs)
         platform::windows::raise_shutdown_priority();
     }
 
@@ -2880,6 +2881,7 @@ pub(crate) fn app_callbacks(
             // update check re-detects it (autoupdate state isn't persisted
             // across restarts, so the artifact may be re-downloaded).
             if source == TerminationRequestSource::System {
+                // SYNTH-FORK(windows-session-end-keeps-tabs)
                 system::shutdown::note_session_ending();
                 return ApproveTerminateResult::Terminate;
             }

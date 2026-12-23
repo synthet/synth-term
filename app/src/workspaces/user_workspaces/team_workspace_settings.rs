@@ -346,6 +346,7 @@ impl UserWorkspaces {
             .and_then(|team_uid| self.team_from_uid(team_uid))
     }
 
+    // SYNTH-FORK(byok-always-allowed)
     /// Whether `scope`'s team admins allows its members to use their own provider API keys.
     ///
     /// Without the managed BYOK/BYOE policy there is no team-level restriction, so this returns
@@ -356,6 +357,7 @@ impl UserWorkspaces {
         true
     }
 
+    // SYNTH-FORK(byok-always-allowed)
     /// [`Self::are_member_byo_keys_allowed`] for member-configured custom endpoints. Its
     /// entitlement half is [`Self::is_byo_endpoint_enabled`].
     pub(crate) fn are_member_byo_endpoints_allowed<S: TeamScope + ?Sized>(

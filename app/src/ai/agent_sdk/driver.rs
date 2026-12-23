@@ -1450,7 +1450,7 @@ impl AgentDriver {
     ) -> Result<ModelHandle<Self>, AgentDriverError> {
         // If we're not logged in, the root view will go to an auth screen, and all subsequent steps will fail.
         // This should be impossible, since we enforce login before reaching this point.
-        // Synth Warp is local-first: a third-party harness with no Warp server and no Oz task
+        // SYNTH-FORK(local-harness-runs): a third-party harness with no Warp server and no Oz task
         // runs without a Warp account (the root view never shows an auth screen in this build).
         let local_only_harness_run =
             super::is_local_only_harness(options.selected_harness, options.task_id.is_some());

@@ -7481,7 +7481,7 @@ impl Input {
                 self.editor.update(ctx, |editor, ctx| {
                     editor.set_placeholder_text(hint_text, ctx);
                 });
-            } else if *InputSettings::as_ref(ctx).enable_ai_command_search_hash_trigger {
+            } else if InputSettings::as_ref(ctx).is_ai_command_search_hash_trigger_enabled() {
                 self.editor.update(ctx, |editor, ctx| {
                     editor.set_placeholder_text(AI_COMMAND_SEARCH_HINT_TEXT, ctx);
                 });
@@ -10910,8 +10910,9 @@ impl Input {
                     }
                 }
 
+                // SYNTH-FORK(ai-command-search-hidden): read through the gated getter.
                 if AISettings::as_ref(ctx).is_any_ai_enabled(ctx)
-                    && *InputSettings::as_ref(ctx).enable_ai_command_search_hash_trigger
+                    && InputSettings::as_ref(ctx).is_ai_command_search_hash_trigger_enabled()
                     && self.editor_starts_with_command_search_trigger(ctx)
                     && *edit_origin == EditOrigin::UserTyped
                     && !self.ai_input_model.as_ref(ctx).is_ai_input_enabled()

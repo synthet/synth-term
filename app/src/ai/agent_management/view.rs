@@ -115,6 +115,7 @@ fn format_request_usage(
     format!("{label}: {value}")
 }
 
+// SYNTH-FORK(oz-disabled)
 /// Synth Warp is local-first: the Source dropdown is hidden without cloud agents, and every
 /// local run is `Interactive`. A source saved by an earlier build would then hide every run
 /// behind a control the user can no longer see, so it is dropped on restore.

@@ -15,6 +15,7 @@ Companion to [synth-fork.md](synth-fork.md), which states the fork *boundary*. T
 mechanism gates it today, and what is still exposed.
 
 Shipped-behavior summary for users: [features/implemented/local-first.md](../features/implemented/local-first.md).
+Machine-checked feature IDs, guard tests and reapply recipes: [`fork/features.toml`](../../fork/features.toml).
 
 ## The four gating mechanisms
 
@@ -75,12 +76,14 @@ stored contract for SQLite session restore and `surface.settings.open --page`. N
 | **AWS Bedrock** | Warp relays the user's AWS CLI credentials; needs a Warp team admin to enable | 2 |
 | **Gemini Enterprise** | Warp routes through the workspace's Google Cloud project; team-gated | 2 + 3 (`GeminiEnterprise`) |
 | **Experimental** — cloud computer use | Warp-hosted cloud agents | 3 (`AgentModeComputerUse`, `BackgroundComputerUse`) |
+| **`#` AI Command Search trigger** (Input) | `generate_commands` is Warp-hosted inference | 2, via `ai_command_search_hash_trigger_offered()` and the gated `InputSettings` getter (`ai-command-search-hidden`) |
+| **"Let us know" feedback link** (Input) | `warpdotdev.typeform.com`, a form Warp Inc. reads | `links::warp_inc_links_enabled()` (`agent-page-no-warp-feedback-link`) |
 
 **Deliberately kept**, because `Harness::{Oz, Claude, Codex, Gemini, OpenCode}`
 (`crates/warp_cli/src/agent.rs`) share one conversation UI — these govern the UI the third-party CLI
 agents run in, not Oz:
 
-Input · Other · Agent Attribution · Custom Routers (local files under `WarpConfig`) · BYOK API keys
+Input (minus the `#` trigger and feedback link) · Other · Agent Attribution · Custom Routers (local files under `WarpConfig`) · BYOK API keys
 (`is_byo_api_key_enabled` was deliberately forced `true`; a user's own key is the fork's primary
 inference path) · the page-title master AI toggle.
 
@@ -210,7 +213,6 @@ descending by user visibility.
 | **Global workflows** | `features_page.rs` "Show Global Workflows in Command Search", `workflows/categories.rs` | Global workflows are a bundled offline catalog compiled in from the `warp-workflows` crate, not Warp Drive content. The toggle's docs link goes through `warp_inc_links_enabled()`, and the Workflows modal lists **Team Workflows** only when `ChannelState::warp_cloud_enabled()` (`sidebar_workflow_types`) |
 | **Agent profiles team scoping** | `agent_profiles_page.rs` | Profiles resolve through `ResolvedTeamScope`; `ExecutionProfiles` is `SyncToCloud::Globally(Yes)` |
 | **`warp.dev` docs links** | `features_page.rs`, `knowledge_page.rs`, `warpify_page.rs`, `warp_agent_page.rs` | Informational only; `util/links.rs` retargets just the privacy and feedback destinations |
-| **Typeform feedback link** | `warp_agent_page.rs` "Let us know" → `warpdotdev.typeform.com` | On the kept Input category; goes to a form Warp Inc. reads |
 
 Two structural facts worth knowing before extending this list:
 
@@ -229,7 +231,9 @@ Beyond those:
 - **Do not delete the surface.** Keep it compiling, `#[allow(dead_code)]` only where the compiler
   insists. Deletions conflict on every upstream sync; a predicate does not.
 - **Mark every deviation** with a one-line `// Synth Warp is local-first: …` or
-  `// Synth Warp is commercial-free: …`. 60+ sites already do.
+  `// Synth Warp is commercial-free: …`. 60+ sites already do. At the gate itself, prefix it
+  with `SYNTH-FORK(<id>):` and register the ID in [`fork/features.toml`](../../fork/features.toml)
+  ([synth-fork.md § Fork feature registry](synth-fork.md#fork-feature-registry)).
 - **Hoist, do not re-indent.** When adding a conjunct to a long upstream condition, bind the upstream
   expression verbatim and gate the binding. Keeps the merge surface byte-identical.
 - **Test positively and negatively** in a `*_tests.rs` sibling — assert what is hidden *and* what

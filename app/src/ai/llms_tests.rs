@@ -1896,3 +1896,9 @@ fn explicit_child_model_pin_preserves_gui_behavior_and_only_emits_for_effective_
         assert_eq!(active_model_events.get(), 1);
     });
 }
+
+#[test]
+fn model_list_is_not_fetched_from_warp_in_oss() {
+    // The authed and public model lists both come from Warp's server.
+    assert!(!fetches_models_from_warp_server());
+}

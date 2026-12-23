@@ -541,6 +541,7 @@ fn enabled_features() -> HashSet<FeatureFlag> {
         FeatureFlag::AcpHarness,
     ]);
 
+    // SYNTH-FORK(oss-channel-policy): must stay last so channel policy beats Cargo defaults.
     ChannelState::filter_unsupported_features(&mut flags);
     flags
 }

@@ -64,7 +64,7 @@ const FONT_SIZE: f32 = 12.;
 
 const SAFE_MODE_TITLE: &str = "Secret redaction";
 static SAFE_MODE_DESCRIPTION: LazyLock<&'static str> = LazyLock::new(|| {
-    // SYNTH-FORK: the OSS build has no Warp Drive or Oz, so it names only what it scans.
+    // SYNTH-FORK(privacy-page-local): the OSS build has no Warp Drive or Oz, so it names only what it scans.
     if crate::util::links::warp_inc_links_enabled() {
         "When this setting is enabled, Warp will scan blocks, the contents of \
         Warp Drive objects, and Oz prompts for potential sensitive \
@@ -114,7 +114,7 @@ fn privacy_policy_link_text() -> &'static str {
 }
 
 fn network_log_console_description() -> &'static str {
-    // SYNTH-FORK: name the fork, not Warp, as the app whose traffic the console shows.
+    // SYNTH-FORK(privacy-page-local): name the fork, not Warp, as the app whose traffic the console shows.
     if crate::util::links::warp_inc_links_enabled() {
         "We've built a native console that allows you to view all communications \
         from Warp to external servers to ensure you feel comfortable that your \
@@ -268,6 +268,7 @@ impl PrivacyPageView {
         if ContextFlag::NetworkLogConsole.is_enabled() {
             widgets.push(Box::new(NetworkLogWidget::default()));
         }
+        // SYNTH-FORK(privacy-page-local): Warp account deletion needs a Warp account.
         if ChannelState::warp_cloud_enabled() {
             widgets.push(Box::new(DataManagementWidget::default()));
         }

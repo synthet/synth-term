@@ -1042,6 +1042,7 @@ stored_screenshots = []
 cloud_agent_shell_respawn = []
 acp_harness = []
 
+# SYNTH-FORK(branding): names, bundle IDs, copyright and icons in every bundle section below.
 [package.metadata.bundle.bin.warp-oss]
 category = "public.app-category.developer-tools"
 copyright = "© 2025, Synth Warp contributors"
