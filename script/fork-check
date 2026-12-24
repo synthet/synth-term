@@ -1,0 +1,40 @@
+#!/bin/bash
+
+# Checks that this fork's changes are intact: the feature registry (fork/features.toml), the
+# commercial-string baseline (fork/boundary-baseline.txt) and the registered guard tests.
+# Exits non-zero if any of them fails.
+#
+# Needs no network or GitHub access. Cargo runs offline, so run `cargo fetch` once beforehand.
+# The first run compiles the `warp` tests, which takes a while.
+
+cd "$(dirname "$0")/.." || exit 1
+
+# On Windows, `python3` can be a Microsoft Store stub that is on PATH but doesn't run.
+PYTHON=""
+for candidate in python3 python; do
+    if "$candidate" -c 'import tomllib' >/dev/null 2>&1; then
+        PYTHON="$candidate"
+        break
+    fi
+done
+if [[ -z "$PYTHON" ]]; then
+    echo "fork-check needs Python 3.11 or newer." >&2
+    exit 1
+fi
+
+EXIT_CODE=0
+echo "Checking the fork feature registry..."
+"$PYTHON" -I scripts/ci/check_fork_features.py --require-tests || EXIT_CODE=1
+echo "Checking for new commercial or Warp Inc. strings..."
+"$PYTHON" -I scripts/ci/check_fork_boundary.py || EXIT_CODE=1
+if [[ $EXIT_CODE -ne 0 ]]; then
+    echo "fork-check failed. The guard tests were not run." >&2
+    exit $EXIT_CODE
+fi
+
+echo "Running the fork's guard tests..."
+if ! "$PYTHON" -I scripts/ci/run_fork_guards.py; then
+    echo "fork-check failed." >&2
+    exit 1
+fi
+echo "fork-check passed."
