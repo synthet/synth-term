@@ -49,4 +49,4 @@ The license summary shipped with the app, including the no-warranty and non-affi
 
 Forked from [warpdotdev/warp](https://github.com/warpdotdev/warp), the original project by Denver Technologies, Inc.
 
-Upstream changes are merged in. Every change this fork makes is listed in [fork/features.toml](fork/features.toml), and `./script/fork-check` fails if a merge undid one. How that works: [docs/architecture/synth-fork.md](docs/architecture/synth-fork.md#how-the-fork-is-maintained).
+Upstream changes are merged in. The changes this fork makes are registered in [fork/features.toml](fork/features.toml). `./script/fork-check` fails if a registered change lost its marker or a guard test fails. How that works, and what else to run after an upstream merge: [docs/architecture/synth-fork.md](docs/architecture/synth-fork.md#how-the-fork-is-maintained).

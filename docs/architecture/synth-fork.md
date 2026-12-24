@@ -87,7 +87,7 @@ The fork follows upstream by merging it. It is not a patch series, and it is not
 | Part | What it does | Status |
 |---|---|---|
 | [Merge sync](#merge-sync) | brings upstream changes in | in use |
-| [Feature registry](#fork-feature-registry) | lists every fork change, its marker and its guard tests | checked by `script/fork-check` |
+| [Feature registry](#fork-feature-registry) | records the fork's changes, their markers and their guard tests | checked by `script/fork-check` |
 | [`script/fork-check`](#fork-check) | runs the registry check, the commercial-string check and the guard tests | in use; `script/presubmit` calls it |
 | [Frozen specs](#frozen-specs) | keeps an agreed spec from changing silently | rule only, no check yet (`warp-nyg8u`) |
 | [Sync report](#sync-report) | shows what an upstream merge puts at risk | not built yet (`warp-x2vkn`) |
@@ -135,6 +135,10 @@ Git Bash: `bash script/fork-check`. CI does not run it. It exits non-zero if any
 1. `check_fork_features.py --require-tests`
 2. `check_fork_boundary.py`
 3. every guard test the registry names: Python, PowerShell (on Windows) and Rust
+
+It does not compare the tree with upstream. After an upstream merge, also run
+`check_fork_features.py --upstream <merged commit>`, which finds registered files that went back to
+upstream's version.
 
 If one of the first two fails, it stops there, because the Rust tests take long to compile. It uses no
 network: cargo runs with `--offline --locked`, so run `cargo fetch` once on a new machine.
@@ -190,11 +194,14 @@ Synth Term must be able to run beside official Warp and other forks. So:
 | Folder used by `deploy.ps1` | `%LOCALAPPDATA%\Programs\SynthTerm` | yes |
 | URL scheme | `warposs` | no |
 | Windows single-instance mutex and URI pipe | named after the `Oss` channel | no |
+| Program name, and the Windows App Paths key made from it | `warp-oss.exe` | no |
 | Inno Setup `AppId` | `warp-terminal-<channel>` | no |
+| Inno Setup registry root | `SOFTWARE\Warp.dev\<app name>` | no |
+| Linux desktop ID | `dev.warp.WarpOss` | no |
 
 Planned: `warp-h5x7e` adds a check that fails while an identifier equals upstream's, and gives the fork
 its own scheme, mutex and pipe. `warp-z7sdl` does the same for the Windows installer. `warp-n0zqz` renames
-the program and the app ID. Until those land, use the values in the table.
+the program, the app ID and the Linux desktop ID. Until those land, use the values in the table.
 
 ## When stripping a cloud surface
 
