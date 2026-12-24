@@ -25,6 +25,7 @@ Warp’s server, Drive backend, and hosted agent inference are **not** in this r
 ./script/build       # resumable compile (re-run after OOM or interrupt)
 ./script/run         # build and run Synth Term
 ./script/presubmit   # fmt, clippy, and tests
+./script/fork-check  # only the checks that this fork's changes are intact
 ```
 
 On Windows, `.\script\windows\build.ps1` (or `.\script\build.cmd`) sets up MSVC and retries with fewer jobs after a crash. Incremental artifacts in `target\` are reused unless you pass `-Clean` / `--clean`.
@@ -47,3 +48,5 @@ The license summary shipped with the app, including the no-warranty and non-affi
 ## Upstream
 
 Forked from [warpdotdev/warp](https://github.com/warpdotdev/warp), the original project by Denver Technologies, Inc.
+
+Upstream changes are merged in. Every change this fork makes is listed in [fork/features.toml](fork/features.toml), and `./script/fork-check` fails if a merge undid one. How that works: [docs/architecture/synth-fork.md](docs/architecture/synth-fork.md#how-the-fork-is-maintained).

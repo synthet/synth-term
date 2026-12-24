@@ -6,6 +6,7 @@ Format: `- YYYY-MM-DD: <verb> — <details and paths>` (verbs: `created`, `updat
 
 ## 2026-12
 
+- 2026-12-24: updated — [architecture/synth-fork.md](architecture/synth-fork.md) now documents how the fork is maintained: merge sync, `script/fork-check`, frozen specs, the sync report and identity rules, with what is not enforced yet; linked from the root README and [CANONICAL_SOURCES.md](CANONICAL_SOURCES.md).
 - 2026-12-23: updated — added the fork feature registry (`fork/features.toml`, `scripts/ci/check_fork_features.py`, `scripts/ci/check_fork_boundary.py`) to [architecture/synth-fork.md](architecture/synth-fork.md); recorded the hidden `#` AI Command Search trigger and Typeform link in [architecture/cloud-surface-audit.md](architecture/cloud-surface-audit.md).
 - 2026-12-22: updated — macOS app icon tile (824/1024) and the files `cargo bundle` reads, in [reference/app-icons.md](reference/app-icons.md).
 
