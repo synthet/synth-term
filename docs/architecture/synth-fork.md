@@ -4,7 +4,7 @@ title: Synth Warp fork boundary
 description: Local-first fork — no billing, Drive, or hosted Warp AI. AGPL app, MIT warpui.
 resource: architecture/synth-fork.md
 tags: [docs, architecture, fork]
-timestamp: 2026-08-16T01:20:00Z
+timestamp: 2026-12-24T18:00:00Z
 okf_version: 0.1
 ---
 
@@ -80,6 +80,33 @@ So the fork ungates the UI but does not fabricate a backend:
   session types, CLI commands, deeplinks, and skills stay hidden
   ([cloud-surface-audit.md § Oz platform](cloud-surface-audit.md#gated-oz-platform-entry-points)).
 
+## How the fork is maintained
+
+The fork follows upstream by merging it. It is not a patch series, and it is not rebased.
+
+| Part | What it does | Status |
+|---|---|---|
+| [Merge sync](#merge-sync) | brings upstream changes in | in use |
+| [Feature registry](#fork-feature-registry) | records the fork's changes, their markers and their guard tests | checked by `script/fork-check` |
+| [`script/fork-check`](#fork-check) | runs the registry check, the commercial-string check and the guard tests | in use; `script/presubmit` calls it |
+| [Frozen specs](#frozen-specs) | keeps an agreed spec from changing silently | rule only, no check yet (`warp-nyg8u`) |
+| [Sync report](#sync-report) | shows what an upstream merge puts at risk | not built yet (`warp-x2vkn`) |
+| [Identity rules](#identity-rules) | keep the fork's identifiers apart from upstream's | partly met, no check yet (`warp-h5x7e`) |
+
+### Merge sync
+
+- Upstream is `warpdotdev/warp`, and it is read-only for us. Changes come in from there; branches,
+  pull requests and issues go only to our own repository, `synthet/synth-term` (its old name,
+  `synthet/warp`, redirects there). Rule: [fork-remotes](../../.claude/rules/fork-remotes.md).
+- Fetch upstream by URL and merge it on a `sync/upstream-<date>` branch, never on `master`. The
+  [`sync-upstream-fork`](../../.claude/skills/sync-upstream-fork/SKILL.md) skill is the procedure.
+- Unwire, don't delete: switch a surface off at its gate and keep its code compiling, so that later
+  merges stay small. See [When stripping a cloud surface](#when-stripping-a-cloud-surface).
+- Where upstream changed the shape of a function whose behavior the fork changed, take upstream's
+  signature and keep the fork's behavior.
+- Name the merged upstream commit in the merge's commit message. To find the last sync merge:
+  `git log -1 --merges --grep='^merge(upstream)'`.
+
 ## Fork feature registry
 
 Every fork change is registered in [`fork/features.toml`](../../fork/features.toml) so an upstream
@@ -87,8 +114,9 @@ merge cannot silently undo it. Each entry has a stable `id`, the `files` it clai
 that must carry a `// SYNTH-FORK(<id>): …` comment at the gate, any upstream files it deletes
 (`absent`), the guard `tests` that assert the fork's behavior, and a `reapply` recipe.
 
-Two scripts enforce it. Run both after every fork change and in the
-[`sync-upstream-fork`](../../.claude/skills/sync-upstream-fork/SKILL.md) procedure; CI does not run them:
+Two scripts enforce it. [`script/fork-check`](#fork-check) runs both. During an upstream merge, also
+run the first one with `--upstream`, as the
+[`sync-upstream-fork`](../../.claude/skills/sync-upstream-fork/SKILL.md) procedure says:
 
 | Script | Fails when |
 |---|---|
@@ -99,15 +127,81 @@ A fork change is not done until it has a registry entry, a marker at its gate, a
 that asserts the fork's value, so a merge that takes upstream's side fails a test. Put the marker
 on the gate line itself, or prefix the existing `// Synth Warp is …:` comment there. A bare `SYNTH-FORK:` without an ID is not checked.
 
-A guard test must also be run, and the workspace test command skips some of them without saying so:
+### Fork check
+
+Run `script/fork-check` after every fork change and after every upstream merge. On Windows, run it from
+Git Bash: `bash script/fork-check`. CI does not run it. It exits non-zero if any of these fails:
+
+1. `check_fork_features.py --require-tests`
+2. `check_fork_boundary.py`
+3. every guard test the registry names: Python, PowerShell (on Windows) and Rust
+
+It does not compare the tree with upstream. After an upstream merge, also run
+`check_fork_features.py --upstream <merged commit>`, which finds registered files that went back to
+upstream's version.
+
+If one of the first two fails, it stops there, because the Rust tests take long to compile. It uses no
+network: cargo runs with `--offline --locked`, so run `cargo fetch` once on a new machine.
+
+The names of the Rust tests come from the registry. [`fork/guard_filter.txt`](../../fork/guard_filter.txt)
+only says which cargo build runs the tests of which source folders. The builds are separate because the
+workspace test command skips some guards without saying so:
 
 - `crates/warp_core/src/channel/state_tests.rs` compiles only without `test-util`, which building
-  `warp` turns on. Run it with `cargo nextest run -p warp_core`, with no other package.
-- `app/src/tui/mod_tests.rs` needs the `tui` feature:
-  `cargo nextest run -p warp --lib --features tui -E 'test(/^tui::.*_starts?_loginless$/)'`.
+  `warp` turns on. So `warp_core` is built with no other package.
+- `app/src/tui/mod_tests.rs` needs the `tui` feature.
 
-Always give `-p warp` runs a filter like that one: the full `warp` suite can close open Synth Term
-windows (`warp-k7h9k`).
+A registered test that fits no build fails the check. So does one that was not compiled, on Windows;
+other systems only list it, because some guards are Windows-only.
+
+Always give your own `-p warp` runs a filter (`-E 'test(...)'`): the full `warp` suite can close open
+Synth Term windows (`warp-k7h9k`). `script/presubmit` still runs that full suite.
+
+## Frozen specs
+
+A fork spec whose front matter says `status: frozen` records a decision that code already relies on.
+Don't edit it. Write a new spec that says which one it supersedes, and why. A spec with
+`status: draft` can still change.
+
+No script checks this yet, and no spec on `master` is frozen. `warp-nyg8u` will store a hash of each
+frozen spec and make `check_fork_features.py` fail when the text no longer matches it.
+
+## Sync report
+
+Before a merge, find out what it puts at risk. For now this is step 1 of
+[`sync-upstream-fork`](../../.claude/skills/sync-upstream-fork/SKILL.md), done by hand: count the new
+upstream commits and list the predicted conflicts with `git merge-tree`. Reports on past syncs are in
+[reports/](../reports/INDEX.md).
+
+`warp-x2vkn` will record the last merged upstream commit in `fork/upstream.toml`, and add
+`scripts/fork/sync_report.py` to list the commits since then, the registered features they touch and the
+predicted conflicts. Neither file exists yet.
+
+## Identity rules
+
+Synth Term must be able to run beside official Warp and other forks. So:
+
+- Every identifier that the operating system or an installer uses to tell apps apart must be the fork's
+  own, never upstream's value.
+- User-visible text says "Synth Term". "Warp" stays only where it names the upstream project. This is
+  not finished: `warp-q1xwh` and `warp-r9ptd` cover the text that is left.
+- Internal crate, module and type names (`warp_core`, `Channel::Oss`) stay as upstream has them, which
+  keeps merges small.
+
+| Identifier | Now | Fork's own? |
+|---|---|---|
+| App ID and bundle ID | `io.github.synthet.Warp` ([app-id.md](../technical/app-id.md)) | yes |
+| Folder used by `deploy.ps1` | `%LOCALAPPDATA%\Programs\SynthTerm` | yes |
+| URL scheme | `warposs` | no |
+| Windows single-instance mutex and URI pipe | named after the `Oss` channel | no |
+| Program name, and the Windows App Paths key made from it | `warp-oss.exe` | no |
+| Inno Setup `AppId` | `warp-terminal-<channel>` | no |
+| Inno Setup registry root | `SOFTWARE\Warp.dev\<app name>` | no |
+| Linux desktop ID | `dev.warp.WarpOss` | no |
+
+Planned: `warp-h5x7e` adds a check that fails while an identifier equals upstream's, and gives the fork
+its own scheme, mutex and pipe. `warp-z7sdl` does the same for the Windows installer. `warp-n0zqz` renames
+the program, the app ID and the Linux desktop ID. Until those land, use the values in the table.
 
 ## When stripping a cloud surface
 

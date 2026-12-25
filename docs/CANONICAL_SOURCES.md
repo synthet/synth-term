@@ -4,7 +4,7 @@ title: Canonical Sources
 description: Authority map — the single source of truth for each contract, convention, and config in this project.
 resource: CANONICAL_SOURCES.md
 tags: [docs, governance, authority]
-timestamp: 2026-08-16T01:20:00Z
+timestamp: 2026-12-24T18:00:00Z
 okf_version: 0.1
 ---
 
@@ -26,6 +26,9 @@ question.
 | App version (About page, exe version resource) | [`../VERSION`](../VERSION) via `fork_version()` in [`../app/build.rs`](../app/build.rs); `GIT_RELEASE_TAG` overrides it when set. `app/Cargo.toml`'s `0.1.0` is upstream's and only the fallback. |
 | Windows local per-user install | [`../script/windows/deploy.ps1`](../script/windows/deploy.ps1); wiki: [`guides/windows-local-deploy.md`](guides/windows-local-deploy.md) |
 | Cloud/commercial surface gating | [`../crates/warp_core/src/channel/mod.rs`](../crates/warp_core/src/channel/mod.rs) (`offers_warp_hosted_ai`, `shows_warp_inc_links`) and [`../crates/warp_core/src/channel/state.rs`](../crates/warp_core/src/channel/state.rs) (`warp_cloud_enabled`, `filter_unsupported_features_for`); wiki: [`architecture/cloud-surface-audit.md`](architecture/cloud-surface-audit.md) |
+| How the fork is maintained (merge sync, frozen specs, sync report, identity rules) | [`architecture/synth-fork.md`](architecture/synth-fork.md#how-the-fork-is-maintained) |
+| List of fork changes and their guard tests | [`../fork/features.toml`](../fork/features.toml); reviewed commercial strings: [`../fork/boundary-baseline.txt`](../fork/boundary-baseline.txt) |
+| Check that the fork's changes are intact | [`../script/fork-check`](../script/fork-check); cargo builds for the guard tests: [`../fork/guard_filter.txt`](../fork/guard_filter.txt) |
 | OSS disabled cloud URLs | [`../crates/warp_core/src/channel/config.rs`](../crates/warp_core/src/channel/config.rs) (`WarpServerConfig::disabled()`, `192.0.2.0:9`); wiki: [`guides/oss-windows-runtime-warnings.md`](guides/oss-windows-runtime-warnings.md) |
 | App ID / bundle identifiers | [`../crates/warp_core/src/app_id.rs`](../crates/warp_core/src/app_id.rs); wiki: [`technical/app-id.md`](technical/app-id.md) |
 | App feature enable list | [`../app/src/features.rs`](../app/src/features.rs) (`enabled_features()`); enum SoT remains `warp_features` |
