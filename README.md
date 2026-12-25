@@ -1,3 +1,5 @@
+<img src="assets/branding/synth-term/synth-term-app-icon.png" width="96" height="96" alt="Synth Term icon">
+
 # Synth Term
 
 **Synth Term** is a commercial-free, local-first fork of [Warp](https://github.com/warpdotdev/warp)’s open-source client.
