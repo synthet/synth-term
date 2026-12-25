@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_fork_features  # noqa: E402
+import run_fork_guards  # noqa: E402
 
 
 def read(rel: str) -> str:
@@ -105,6 +106,20 @@ class RegistryCheckTests(unittest.TestCase):
         errors, _, _ = self.check("app/src/a.rs")
         self.assertEqual(len(errors), 1)
         self.assertIn("[kept] app/src/b.rs no longer differs from REF", errors[0])
+
+
+class GuardPlanTests(unittest.TestCase):
+    builds = run_fork_guards.read_builds("# comment\n-p a --lib | crates/a/ crates/b/\n-p warp | app/\n")
+
+    def test_tests_run_in_the_build_that_owns_their_folder(self):
+        tests = ["app/src/x_tests.rs::one", "crates/b/src/y.rs::two", "scripts/ci/z.py::three"]
+        rust, unplaced = run_fork_guards.plan(tests, self.builds)
+        self.assertEqual(rust, [(["-p", "a", "--lib"], ["two"]), (["-p", "warp"], ["one"])])
+        self.assertEqual(unplaced, [])
+
+    def test_rust_test_outside_every_build_is_reported(self):
+        tests = ["crates/c/src/x.rs::one", "app/src/no_name.rs"]
+        self.assertEqual(run_fork_guards.plan(tests, self.builds), ([], tests))
 
 
 if __name__ == "__main__":

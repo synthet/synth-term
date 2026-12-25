@@ -60,6 +60,10 @@ else
     echo "No Powershell detected! skipping PSScriptAnalyzer!"
 fi
 
+echo "Running fork-check..."
+./script/fork-check
+echo "fork-check succeeded..."
+
 echo "Running tests via nextest..."
 cargo nextest run --no-fail-fast --workspace
 echo "Running doc tests..."

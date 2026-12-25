@@ -1,0 +1,11 @@
+# Which cargo build runs the Rust guard tests registered in fork/features.toml.
+#
+# One build per line: `<cargo nextest arguments> | <source folders>`. Every registered Rust test
+# under a build's folders runs in that build; script/fork-check fails if a test fits no build.
+# The builds stay apart because a combined one leaves guard tests out without saying so:
+#   - warp_core's channel/state_tests.rs is compiled only without `test-util`, which building
+#     `warp` turns on.
+#   - warp's tui/mod_tests.rs needs the `tui` feature.
+-p warp_core | crates/warp_core/
+-p command -p http_client -p ipc | crates/command/ crates/http_client/ crates/ipc/
+-p warp --lib --features tui | app/
