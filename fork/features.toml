@@ -24,6 +24,13 @@ gate = "Channel::Oss arms in paths.rs and the OSS bin's AppId"
 files = [
   "app/Cargo.toml",
   "app/build.rs",
+  "app/assets/bundled/svg/warp.svg",
+  "app/assets/bundled/svg/warp-2.svg",
+  "app/assets/bundled/svg/warp-3.svg",
+  "app/assets/bundled/svg/warp-drive.svg",
+  "app/assets/bundled/svg/warp-logo-dark.svg",
+  "app/assets/bundled/svg/warp-logo-light.svg",
+  "app/assets/bundled/svg/warp-logo-neutral.svg",
   "app/assets/bundled/svg/warp-logo-with-*-title.svg",
   "app/channels/*/icon/*",
   "assets/branding/synth-term/*",
@@ -69,6 +76,7 @@ tests = [
   "app/src/settings_view/about_page_tests.rs::about_page_names_synth_term_and_keeps_upstream_copyright",
   "app/src/settings_view/about_page_tests.rs::about_page_logos_are_bundled_and_not_the_warp_mark",
   "scripts/ci/test_fork_scripts.py::test_bundles_carry_the_fork_identity",
+  "scripts/ci/test_fork_scripts.py::test_app_symbols_match_the_synth_term_symbol",
 ]
 reapply = "Keep `Channel::Oss => AppId::new(\"io\", \"github\", \"synthet.Warp\")` in paths.rs and the same AppId in app/src/bin/oss.rs; user-visible product strings say \"Synth Term\"; regenerate icons with script/apply_branding_icons.py."
 
