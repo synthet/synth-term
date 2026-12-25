@@ -70,6 +70,24 @@ class ForkScriptTests(unittest.TestCase):
                 self.assertTrue(bundle["identifier"].startswith("io.github.synthet."))
                 self.assertTrue(bundle["name"].startswith("Synth "))
 
+    def test_app_symbols_match_the_synth_term_symbol(self):
+        # Only the fill may differ. An upstream merge that restores Warp's two-panel mark fails here.
+        def shape(rel):
+            return re.sub(r' fill(-opacity)?="[^"]*"', "", read(rel))
+
+        master = shape("assets/branding/synth-term/synth-term-symbol.svg")
+        for name in (
+            "warp",
+            "warp-2",
+            "warp-3",
+            "warp-drive",
+            "warp-logo-light",
+            "warp-logo-dark",
+            "warp-logo-neutral",
+        ):
+            with self.subTest(symbol=name):
+                self.assertEqual(shape(f"app/assets/bundled/svg/{name}.svg"), master)
+
 
 class RegistryCheckTests(unittest.TestCase):
     registry = {

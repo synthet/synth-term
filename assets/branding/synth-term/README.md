@@ -11,11 +11,17 @@ logo, and shares the Synth plate with Synth Code.
 | [synth-term-macos.svg](synth-term-macos.svg) | macOS app icon: the same mark on Apple's 824/1024 tile (radius 185), scaled by 824/896 |
 | [synth-term-small-32.svg](synth-term-small-32.svg) | 24 and 32 px: frame widened to 192..832 with an 80-unit border, heavier prompt |
 | [synth-term-small-16.svg](synth-term-small-16.svg) | 16 px: frame dropped, the prompt alone on a 64-unit grid |
+| [synth-term-symbol.svg](synth-term-symbol.svg) | In-app symbol in one colour, on a 24-unit grid that gives whole pixels at 16 px |
 
 | Colour | Role |
 | --- | --- |
 | `#101014` | Plate |
 | `#F8FAFC` → `#C3CFDC` → `#A9B7C6` | Silver gradient on the frame and prompt |
+
+The app draws the symbol from copies in `app/assets/bundled/svg/`: `warp.svg`, `warp-2.svg`,
+`warp-3.svg`, `warp-drive.svg` and `warp-logo-{light,dark,neutral}.svg`. They keep their upstream names
+and differ from the symbol only in fill and opacity. `scripts/ci/test_fork_scripts.py` checks this, so an upstream
+merge cannot bring the two-panel mark back unnoticed.
 
 Regenerate the PNG/ICO icons for the `oss`, `warp-oss` and `local` channels and the installer
 bitmaps, or validate them without writing:
